@@ -44,13 +44,11 @@ run_default() {
         fi
     fi
 
-    # Si zsh est disponible, on le lance directement
-    if command -v zsh > /dev/null 2>&1; then
-        exec zsh
-    else
-        # Sinon, on garde le conteneur vivant avec tail
-        exec tail -f /dev/null
-    fi
+    # Keep PID 1 as this bash, waiting in a builtin: an exec'd zsh or tail ignores
+    # SIGTERM as PID 1, so every docker stop waited 10s for SIGKILL. The shells nihil
+    # opens go through docker exec. A FIFO opened read-write never hits EOF.
+    [[ -p /tmp/.nihil_entrypoint ]] || mkfifo -m 600 /tmp/.nihil_entrypoint
+    read -r <> /tmp/.nihil_entrypoint
 }
 
 run_cmd() {
