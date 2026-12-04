@@ -93,6 +93,22 @@ function _firefox_seed_foxyproxy() {
     # Run configuration script (waits for marionette + FoxyProxy internally)
     python3 /opt/nihil/build/assets/firefox/configure_foxyproxy.py || true
 
+    # Wait for every policy extension to land in the profile (Wappalyzer is ~37 MB),
+    # otherwise it is downloaded at first runtime launch and not pinned until a restart.
+    local ext_ids all_present
+    ext_ids=$(python3 -c 'import json;print(" ".join(json.load(open("/usr/lib/firefox/distribution/policies.json"))["policies"]["ExtensionSettings"]))')
+    for _ in $(seq 180); do
+        all_present=1
+        for id in $ext_ids; do
+            [[ -f "$profile_dir/extensions/$id.xpi" ]] || all_present=0
+        done
+        (( all_present )) && break
+        sleep 1
+    done
+    (( all_present )) || colorecho "  ✗ Warning: some Firefox extensions were not installed at build time"
+    # Let the last extension start so its toolbar placement is saved
+    sleep 5
+
     kill "$ff_pid" 2>/dev/null
     pkill -9 -P "$ff_pid" 2>/dev/null || true
     pkill -9 -f "firefox" 2>/dev/null || true
