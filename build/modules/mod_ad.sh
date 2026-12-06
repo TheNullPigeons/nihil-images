@@ -686,7 +686,19 @@ function install_evenmonitor() {
 }
 
 function install_gpoparser() {
-  install_uv_tool_git "gpoParser" "https://github.com/synacktiv/gpoParser"
+  install_uv_tool_git "gpoParser" "https://github.com/synacktiv/gpoParser" || return 1
+  # gpoParser's own deps clash inside its isolated venv: it requires the
+  # ldap3-bleeding-edge fork, but it also depends on impacket, which pulls stable
+  # ldap3. Both claim the same `ldap3` import namespace, so whichever installs
+  # last wins. Drop stable ldap3 and reinstall the fork last so gpoParser's
+  # imports resolve regardless of uv's resolution order.
+  local tool_python
+  tool_python="$(uv tool dir)/gpoparser/bin/python"
+  retry-command 3 "remove conflicting gpoParser ldap3" \
+    uv pip uninstall --python "$tool_python" ldap3 || return 1
+  retry-command 3 "restore gpoParser ldap3 fork" \
+    uv pip install --python "$tool_python" --reinstall \
+      "ldap3-bleeding-edge==2.10.1.1337"
 }
 
 function install_pygoldengmsa() {
