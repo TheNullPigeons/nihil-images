@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/cargo
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
@@ -57,13 +57,13 @@ function install_udpx() {
 }
 
 function install_zone_dnsenum() {
-    install_pipx_tool_git "zone-dnsenum" "https://github.com/Goultarde/Zone-DNSenum"
+    install_uv_tool_git "zone-dnsenum" "https://github.com/Goultarde/Zone-DNSenum"
 }
 
 function install_dnsrecon() {
     # DNSRecon still uses urllib APIs removed in Python 3.14.
-    install_pipx_tool_git "dnsrecon" "https://github.com/darkoperator/dnsrecon.git"
-    local dnsrecon_enum_sources="/root/.local/share/pipx/venvs/dnsrecon/lib/python"*/site-packages/dnsrecon/lib/*enum.py
+    install_uv_tool_git "dnsrecon" "https://github.com/darkoperator/dnsrecon.git"
+    local dnsrecon_enum_sources="$(uv tool dir)/dnsrecon/lib/python"*/site-packages/dnsrecon/lib/*enum.py
     if grep -q 'urllib.request.FancyURLopener' $dnsrecon_enum_sources 2>/dev/null; then
         sed -i \
             -e 's/url_opener = urllib.request.FancyURLopener/url_opener = object/' \
@@ -249,11 +249,11 @@ function install_rustscan() {
 }
 
 function install_ssh_audit() {
-    install_pipx_tool "ssh-audit" "ssh-audit"
+    install_uv_tool "ssh-audit" "ssh-audit"
 }
 
 function install_sshuttle() {
-    install_pipx_tool "sshuttle" "sshuttle"
+    install_uv_tool "sshuttle" "sshuttle"
 }
 
 function install_tcpdump() {
@@ -270,7 +270,7 @@ function install_seth() {
 }
 
 function install_wifit3() {
-    install_pipx_tool_git "wifit3" "https://github.com/derv82/wifit3.git"
+    install_uv_tool_git "wifit3" "https://github.com/derv82/wifit3.git"
 }
 
 function install_wifite2() {
@@ -310,16 +310,16 @@ function install_snmpcheck() {
         install_pacman_tool "net-snmp"
     fi
 
-    if pipx list 2>/dev/null | grep -qE '^[[:space:]]+package snmpcheck '; then
-        local pipx_bin_dir
-        pipx_bin_dir="$(pipx environment --value PIPX_BIN_DIR 2>/dev/null || printf '%s\n' /root/.local/bin)"
-        ln -sf "$pipx_bin_dir/snmpcheck" /usr/bin/snmpcheck || return 1
+    if uv tool list 2>/dev/null | grep -qE '^snmpcheck '; then
+        local uv_bin_dir
+        uv_bin_dir="$(uv tool dir --bin 2>/dev/null || printf '%s\n' /root/.local/bin)"
+        ln -sf "$uv_bin_dir/snmpcheck" /usr/bin/snmpcheck || return 1
         add-history "snmpcheck"
         return 0
     fi
 
     rm -f /usr/bin/snmpcheck /usr/sbin/snmpcheck
-    install_pipx_tool_git "snmpcheck" "https://github.com/Goultarde/snmpcheck.py.git" || return 1
+    install_uv_tool_git "snmpcheck" "https://github.com/Goultarde/snmpcheck.py.git" || return 1
 }
 
 function install_onesixtyone() {

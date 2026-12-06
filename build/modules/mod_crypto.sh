@@ -4,7 +4,7 @@
 
 nihil::import lib/common
 nihil::import modules/mod_credential
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/git
 
 # ---------------------------------------------------------------------------
@@ -110,7 +110,7 @@ function install_pycryptodome() {
 }
 
 function install_hashid() {
-    install_pipx_tool "hashid" "hashid"
+    install_uv_tool "hashid" "hashid"
 }
 
 function install_bkcrack() {

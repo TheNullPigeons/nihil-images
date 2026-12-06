@@ -4,7 +4,7 @@
 
 nihil::import lib/common
 nihil::import lib/registry/pacman
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/go
 nihil::import lib/registry/git
 
@@ -25,7 +25,7 @@ function install_recon_ng() {
 }
 
 function install_sherlock() {
-    install_pipx_tool "sherlock" "sherlock-project"
+    install_uv_tool "sherlock" "sherlock-project"
 }
 
 function install_spiderfoot() {
@@ -81,15 +81,15 @@ function install_spiderfoot() {
 }
 
 function install_sublist3r() {
-    install_pipx_tool "sublist3r" "sublist3r"
+    install_uv_tool "sublist3r" "sublist3r"
 }
 
 function install_theharvester() {
-    install_pipx_tool_git "theHarvester" "https://github.com/laramies/theHarvester"
+    install_uv_tool_git "theHarvester" "https://github.com/laramies/theHarvester"
 }
 
 function install_mailscout() {
-    install_pipx_tool_git "mailscout" "https://github.com/Goultarde/MailScout.git"
+    install_uv_tool_git "mailscout" "https://github.com/Goultarde/MailScout.git"
 }
 
 # ---------------------------------------------------------------------------
