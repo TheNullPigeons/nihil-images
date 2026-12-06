@@ -36,6 +36,7 @@ function install_core_environment() {
     xclip \
     wl-clipboard \
     gdb \
+    uv \
     rlwrap \
     bind \
     xcb-util-cursor && \

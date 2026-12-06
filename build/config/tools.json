@@ -47,6 +47,13 @@
             "installer": "install_core_environment"
         },
         {
+            "name": "uv",
+            "cmd": "uv",
+            "github_repo": "astral-sh/uv",
+            "description": "Fast Python package and project manager",
+            "installer": "install_core_environment"
+        },
+        {
             "name": "asciinema",
             "cmd": "asciinema",
             "github_repo": "asciinema/asciinema",
