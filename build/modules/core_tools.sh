@@ -5,7 +5,7 @@
 # éditeurs, multiplexeurs, utilitaires réseau génériques, etc.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 
 function install_core_environment() {
@@ -77,7 +77,7 @@ function install_core_environment() {
     fi
 
     colorecho "Installing nihil-history"
-    install_pipx_tool_git "nihil-history" "https://github.com/TheNullPigeons/nihil-history"
+    install_uv_tool_git "nihil-history" "https://github.com/TheNullPigeons/nihil-history"
     add-symlink "/root/.local/bin/nhi" "nhi"
     colorecho "nihil-history installed"
 

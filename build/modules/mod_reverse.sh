@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 nihil::import lib/registry/go
 nihil::import lib/registry/aur
@@ -143,7 +143,7 @@ function install_binaryninja() {
 }
 
 function install_angr() {
-    install_pipx_tool "angr" "angr"
+    install_uv_tool "angr" "angr"
 }
 
 function install_pycdc() {
@@ -176,7 +176,7 @@ function install_pycdc() {
 }
 
 function install_uncompyle6() {
-    install_pipx_tool "uncompyle6" "uncompyle6"
+    install_uv_tool "uncompyle6" "uncompyle6"
 }
 
 function install_nasm() {

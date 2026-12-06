@@ -6,7 +6,7 @@ nihil::import lib/registry/git
 nihil::import lib/registry/aur
 nihil::import lib/registry/go
 nihil::import lib/registry/pacman
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 
 # ---------------------------------------------------------------------------
 # Individual install functions
@@ -286,7 +286,7 @@ function install_aws_cli() {
 }
 
 function install_pacu() {
-    install_pipx_tool "pacu" "pacu"
+    install_uv_tool "pacu" "pacu"
 }
 
 function install_rdate() {
@@ -314,5 +314,5 @@ function install_mod_misc() {
 }
 
 function install_tvmux() {
-    install_pipx_tool_git "tvmux" "https://github.com/bitplane/tvmux.git"
+    install_uv_tool_git "tvmux" "https://github.com/bitplane/tvmux.git"
 }

@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/cargo
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
@@ -50,12 +50,12 @@ function install_pwntools() {
 }
 
 function install_ropgadget() {
-    install_pipx_tool "ROPgadget" "ROPgadget"
+    install_uv_tool "ROPgadget" "ROPgadget"
 }
 
 function install_ropper() {
     # ropper depends on filebytes whose setup.py uses ast.Str (removed in Python 3.12).
-    # Patch the setup.py, build a local wheel, then pass it to pipx so its isolated
+    # Patch the setup.py, build a local wheel, then pass it to uv so its isolated
     # venv doesn't re-download the broken sdist from PyPI.
     if command -v ropper >/dev/null 2>&1; then
         colorecho "  ✓ ropper already installed"
@@ -94,7 +94,7 @@ function install_ropper() {
     retry-command 3 "pip wheel filebytes" pip wheel --no-build-isolation "$tmp_src" -w "$wheel_dir" --quiet \
         || { colorecho "  ✗ Warning: Failed to build filebytes wheel"; return 1; }
 
-    retry-command 3 "pipx install ropper" pipx install ropper --pip-args="--find-links $wheel_dir" \
+    retry-command 3 "uv tool install ropper" uv tool install ropper --find-links "$wheel_dir" \
         && ln -sf /root/.local/bin/ropper /opt/tools/bin/ropper \
         || colorecho "  ✗ Warning: Failed to install ropper"
     rm -rf "$tmp_src" "$wheel_dir"
@@ -192,7 +192,7 @@ function install_checksec() {
 }
 
 function install_glibc_all_in_one() {
-    install_pipx_tool "glibc-aio" "git+https://github.com/matrix1001/glibc-all-in-one.git"
+    install_uv_tool "glibc-aio" "git+https://github.com/matrix1001/glibc-all-in-one.git"
 }
 
 function install_qemu_user() {

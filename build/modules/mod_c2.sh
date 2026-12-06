@@ -5,7 +5,7 @@
 nihil::import lib/common
 nihil::import lib/registry/pacman
 nihil::import lib/registry/git
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/go
 
 # ---------------------------------------------------------------------------
@@ -98,12 +98,12 @@ function install_sliver_c2() {
 }
 
 function install_penelope() {
-    install_pipx_tool_git "penelope" "https://github.com/brightio/penelope"
+    install_uv_tool_git "penelope" "https://github.com/brightio/penelope"
 }
 
 function install_pwncat_vl() {
-    install_pipx_tool "pwncat-vl" "pwncat-vl"
-    pipx inject pwncat-vl cryptography==36.0.2 2>/dev/null || true
+    install_uv_tool "pwncat-vl" "pwncat-vl"
+    uv_tool_inject pwncat-vl cryptography==36.0.2 2>/dev/null || true
 }
 
 function install_mythic_cli() {

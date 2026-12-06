@@ -33,7 +33,6 @@ function package_base() {
     openvpn \
     docker \
     docker-compose \
-    python-pipx \
     rust \
     libxml2 \
     libxslt \

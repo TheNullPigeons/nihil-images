@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/cargo
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
@@ -40,49 +40,47 @@ function install_nikto() {
 }
 
 function install_wfuzz() {
-    install_pipx_tool_git "wfuzz" "https://github.com/xmendez/wfuzz.git"
-    pipx inject --force wfuzz "setuptools<81" legacy-cgi
+    install_uv_tool_git "wfuzz" "https://github.com/xmendez/wfuzz.git"
+    uv_tool_inject wfuzz "setuptools<81" legacy-cgi
     # Python 3.14 removed imp; wfuzz only uses its import helpers.
     sed -i -e 's/^import imp$/import importlib as imp/' \
-        /root/.local/share/pipx/venvs/wfuzz/lib/python*/site-packages/wfuzz/externals/moduleman/loader.py
+        "$(uv tool dir)"/wfuzz/lib/python*/site-packages/wfuzz/externals/moduleman/loader.py
 }
 
 function install_webfuzz() {
-    install_pipx_tool_git "webfuzz" "https://github.com/Goultarde/webfuzz.git"
+    install_uv_tool_git "webfuzz" "https://github.com/Goultarde/webfuzz.git"
 }
 
 function install_wenum() {
-    install_pipx_tool_git "wenum" "https://github.com/WebFuzzForge/wenum" || return 1
+    install_uv_tool_git "wenum" "https://github.com/WebFuzzForge/wenum" || return 1
     # wenum imports pkg_resources and the removed stdlib cgi module.
-    pipx inject wenum "setuptools<81" legacy-cgi
+    uv_tool_inject wenum "setuptools<81" legacy-cgi
 }
 
 function install_arjun() {
-    install_pipx_tool_git "arjun" "https://github.com/s0md3v/Arjun.git"
+    install_uv_tool_git "arjun" "https://github.com/s0md3v/Arjun.git"
 }
 
 function install_wafw00f() {
-    install_pipx_tool "wafw00f" "wafw00f"
+    install_uv_tool "wafw00f" "wafw00f"
 }
 
 function install_badsecrets() {
     # badsecrets depends on yara-python, which has no wheel for the base image's
-    # Python 3.14 and fails to build from sdist. Install Arch's python-yara
-    # (built for the current interpreter) and let the pipx venv reuse it via
-    # --system-site-packages instead of compiling yara-python.
-    install_pacman_tool "python-yara"
-    install_pipx_tool "badsecrets" "badsecrets" "" "--system-site-packages"
+    # Python 3.14 and fails to build from sdist. Pin this tool to a managed
+    # Python 3.13 so uv fetches the prebuilt yara-python wheel instead.
+    install_uv_tool "badsecrets" "badsecrets" "" "--python 3.13"
 }
 
 function install_gopherus() {
-    install_pipx_tool_git "gopherus3" "https://github.com/Esonhugh/Gopherus3.git"
+    install_uv_tool_git "gopherus3" "https://github.com/Esonhugh/Gopherus3.git"
     add-symlink "/root/.local/bin/gopherus3" "gopherus"
 }
 
 function install_droopescan() {
-    install_pipx_tool_git "droopescan" "https://github.com/SamJoan/droopescan.git"
-    pipx inject --force droopescan "setuptools<81"
-    local cement_dir="/root/.local/share/pipx/venvs/droopescan/lib/python*/site-packages/cement"
+    install_uv_tool_git "droopescan" "https://github.com/SamJoan/droopescan.git"
+    uv_tool_inject droopescan "setuptools<81"
+    local cement_dir="$(uv tool dir)/droopescan/lib/python*/site-packages/cement"
     sed -i 's/from imp import reload/from importlib import reload/' \
         $cement_dir/core/extension.py $cement_dir/core/foundation.py
     sed -i \
@@ -93,7 +91,7 @@ function install_droopescan() {
 }
 
 function install_cmsmap() {
-    install_pipx_tool_git "cmsmap" "https://github.com/dionach/CMSmap.git"
+    install_uv_tool_git "cmsmap" "https://github.com/dionach/CMSmap.git"
 }
 
 function install_ssrfmap() {
@@ -159,7 +157,7 @@ function install_ffuf() {
 }
 
 function install_dirsearch() {
-    install_pipx_tool "dirsearch" "dirsearch"
+    install_uv_tool "dirsearch" "dirsearch"
 }
 
 function install_whatweb() {
@@ -185,11 +183,11 @@ function install_waybackurls() {
 # ---------------------------------------------------------------------------
 
 function install_commix() {
-    install_pipx_tool_git "commix" "https://github.com/commixproject/commix.git"
+    install_uv_tool_git "commix" "https://github.com/commixproject/commix.git"
 }
 
 function install_glpwnme() {
-    if install_pipx_tool_git "glpwnme" "https://github.com/Orange-Cyberdefense/glpwnme.git"; then
+    if install_uv_tool_git "glpwnme" "https://github.com/Orange-Cyberdefense/glpwnme.git"; then
         return 0
     fi
 
@@ -253,10 +251,10 @@ function install_odat() {
 }
 
 function install_graphqlmap() {
-    install_pipx_tool_git "graphqlmap" "https://github.com/swisskyrepo/GraphQLmap.git"
+    install_uv_tool_git "graphqlmap" "https://github.com/swisskyrepo/GraphQLmap.git"
     # GraphQLmap does not declare requests and urllib3 in its package metadata.
-    pipx inject graphqlmap requests urllib3
-    # pipx's generated launcher uses python -E, which ignores PYTHONWARNINGS.
+    uv_tool_inject graphqlmap requests urllib3
+    # Strip a leading `python -E` launcher shebang flag, which ignores PYTHONWARNINGS.
     local graphqlmap_bin
     graphqlmap_bin="$(command -v graphqlmap 2>/dev/null || true)"
     if [ -n "$graphqlmap_bin" ]; then
@@ -285,7 +283,7 @@ function install_crlfuzz() {
 # ---------------------------------------------------------------------------
 
 function install_mitmproxy() {
-    install_pipx_tool "mitmproxy" "mitmproxy" "mitmdump"
+    install_uv_tool "mitmproxy" "mitmproxy" "mitmdump"
 }
 
 # ---------------------------------------------------------------------------
@@ -334,14 +332,14 @@ function install_httpie() {
 }
 
 function install_updog() {
-    install_pipx_tool "updog" "updog"
+    install_uv_tool "updog" "updog"
 }
 
 function install_wsgidav() {
-    install_pipx_tool "wsgidav" "wsgidav"
+    install_uv_tool "wsgidav" "wsgidav"
     # wsgidav has no server backend by default and errors out at runtime
     # ("Could not import Cheroot") without this.
-    pipx inject wsgidav cheroot 2>/dev/null || true
+    uv_tool_inject wsgidav cheroot 2>/dev/null || true
 }
 
 function install_caido() {
@@ -624,10 +622,9 @@ function install_burpsuite() {
 
 function install_bbot() {
     # bbot hard-depends on yara-python, which has no wheel for the base image's
-    # Python 3.14 and fails to build from sdist. Reuse Arch's python-yara via
-    # --system-site-packages instead of compiling it (same as badsecrets).
-    install_pacman_tool "python-yara"
-    install_pipx_tool "bbot" "bbot" "" "--system-site-packages"
+    # Python 3.14 and fails to build from sdist. Pin this tool to a managed
+    # Python 3.13 so uv fetches the prebuilt yara-python wheel instead.
+    install_uv_tool "bbot" "bbot" "" "--python 3.13"
 }
 
 function install_byp4xx() {
@@ -636,7 +633,7 @@ function install_byp4xx() {
 }
 
 function install_git_dumper() {
-    install_pipx_tool "git-dumper" "git-dumper"
+    install_uv_tool "git-dumper" "git-dumper"
 }
 
 function install_gowitness() {
@@ -644,7 +641,7 @@ function install_gowitness() {
 }
 
 function install_httpmethods() {
-    install_pipx_tool_git "httpmethods" "https://github.com/ShutdownRepo/httpmethods.git"
+    install_uv_tool_git "httpmethods" "https://github.com/ShutdownRepo/httpmethods.git"
 }
 
 function install_joomscan() {

@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/cargo
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
@@ -17,11 +17,11 @@ nihil::import lib/registry/gem
 # ---------------------------------------------------------------------------
 
 function install_bloodhound_python() {
-  install_pipx_tool "bloodhound" "bloodhound"
+  install_uv_tool "bloodhound" "bloodhound"
 }
 
 function install_bloodhound_ce_python() {
-  install_pipx_tool "bloodhound-ce-python" "bloodhound-ce"
+  install_uv_tool "bloodhound-ce-python" "bloodhound-ce"
 }
 
 # Neo4j 4.4.x is the shared graph backend for both BloodHound CE desktop and the
@@ -332,29 +332,29 @@ function install_osslsigncode() {
 }
 
 function install_ldapdomaindump_ng() {
-  install_pipx_tool_git "ldapdomaindump-ng" "https://github.com/CobblePot59/ldapdomaindump-ng" || return 1
-  add-symlink "/root/.local/share/pipx/venvs/ldapdomaindump-ng/bin/ldd2bloodhound" "ldd2bloodhound"
-  add-symlink "/root/.local/share/pipx/venvs/ldapdomaindump-ng/bin/ldd2pretty" "ldd2pretty"
+  install_uv_tool_git "ldapdomaindump-ng" "https://github.com/CobblePot59/ldapdomaindump-ng" || return 1
+  add-symlink "$(uv tool dir)/ldapdomaindump-ng/bin/ldd2bloodhound" "ldd2bloodhound"
+  add-symlink "$(uv tool dir)/ldapdomaindump-ng/bin/ldd2pretty" "ldd2pretty"
 }
 
 function install_adidnsdump() {
-  install_pipx_tool "adidnsdump" "adidnsdump"
+  install_uv_tool "adidnsdump" "adidnsdump"
 }
 
 function install_adcheck() {
-  install_pipx_tool_git "adcheck" "https://github.com/CobblePot59/ADcheck.git"
+  install_uv_tool_git "adcheck" "https://github.com/CobblePot59/ADcheck.git"
 }
 
 function install_certipy() {
-  install_pipx_tool "certipy" "certipy-ad"
+  install_uv_tool "certipy" "certipy-ad"
 }
 
 function install_bloodyad() {
-  install_pipx_tool "bloodyad" "bloodyad"
+  install_uv_tool "bloodyad" "bloodyad"
 }
 
 function install_bloodhound_import() {
-  install_pipx_tool "bloodhound-import" "git+https://github.com/Goultarde/bloodhound-import.git"
+  install_uv_tool "bloodhound-import" "git+https://github.com/Goultarde/bloodhound-import.git"
   add-aliases "bloodhound"
   add-history "bloodhound"
 }
@@ -368,7 +368,7 @@ function install_bloodhound_quickwin() {
 }
 
 function install_evil_winrm_py() {
-  install_pipx_tool "evil-winrm-py" "evil-winrm-py[kerberos]"
+  install_uv_tool "evil-winrm-py" "evil-winrm-py[kerberos]"
 }
 
 function install_evil_winrm() {
@@ -376,16 +376,16 @@ function install_evil_winrm() {
 }
 
 function install_asrepcatcher() {
-  install_pipx_tool_git "ASRepCatcher" "https://github.com/Yaxxine7/ASRepCatcher"
+  install_uv_tool_git "ASRepCatcher" "https://github.com/Yaxxine7/ASRepCatcher"
   add-history "asrepcatcher"
 }
 
 function install_autobloody() {
-  install_pipx_tool "autobloody" "autobloody"
+  install_uv_tool "autobloody" "autobloody"
 }
 
 function install_certsync() {
-  install_pipx_tool "certsync" "certsync"
+  install_uv_tool "certsync" "certsync"
 }
 
 function install_crackhound() {
@@ -401,7 +401,7 @@ function install_goexec() {
 }
 
 function install_goldencopy() {
-  install_pipx_tool "goldencopy" "goldencopy"
+  install_uv_tool "goldencopy" "goldencopy"
 }
 
 function install_gosecretsdump() {
@@ -409,7 +409,7 @@ function install_gosecretsdump() {
 }
 
 function install_gpoddity() {
-  install_pipx_tool_git "gpoddity" "https://github.com/synacktiv/GPOddity.git"
+  install_uv_tool_git "gpoddity" "https://github.com/synacktiv/GPOddity.git"
 }
 
 function install_gpp_decrypt() {
@@ -418,12 +418,12 @@ function install_gpp_decrypt() {
 
 function install_keepwn() {
   # pipx registers the entry point as "KeePwn" (capital K+P), not "keepwn"
-  install_pipx_tool_git "KeePwn" "https://github.com/Orange-Cyberdefense/KeePwn"
+  install_uv_tool_git "KeePwn" "https://github.com/Orange-Cyberdefense/KeePwn"
   add-history "keepwn"
 }
 
 function install_krbjack() {
-  install_pipx_tool "krbjack" "krbjack"
+  install_uv_tool "krbjack" "krbjack"
 }
 
 function install_ldaprelayscan() {
@@ -431,7 +431,7 @@ function install_ldaprelayscan() {
 }
 
 function install_ldeep() {
-  install_pipx_tool "ldeep" "ldeep"
+  install_uv_tool "ldeep" "ldeep"
 }
 
 function install_ldapwordlistharvester() {
@@ -453,17 +453,17 @@ function install_pcredz() {
 }
 
 function install_pygpoabuse() {
-  install_pipx_tool_git "pygpoabuse" "https://github.com/Hackndo/pyGPOAbuse.git"
+  install_uv_tool_git "pygpoabuse" "https://github.com/Hackndo/pyGPOAbuse.git"
 }
 
 function install_sccmhunter() {
   if command -v sccmhunter >/dev/null 2>&1 || command -v sccmhunter.py >/dev/null 2>&1; then
-    colorecho "  ✓ sccmhunter already installed (pipx)"
+    colorecho "  ✓ sccmhunter already installed (uv)"
     add-history "sccmhunter"
     return 0
   fi
   # pipx registers the entry point as "sccmhunter.py" (from pyproject.toml console_scripts)
-  install_pipx_tool_git "sccmhunter.py" "https://github.com/garrettfoster13/sccmhunter.git" || return 1
+  install_uv_tool_git "sccmhunter.py" "https://github.com/garrettfoster13/sccmhunter.git" || return 1
   ln -sf "/root/.local/bin/sccmhunter.py" "/usr/bin/sccmhunter" 2>/dev/null || true
   add-history "sccmhunter"
 }
@@ -481,24 +481,23 @@ function install_netexec() {
     }
   fi
 
-  install_pipx_tool_git "netexec" "https://github.com/Pennyw0rth/NetExec" "PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1" || return 1
+  install_uv_tool_git "netexec" "https://github.com/Pennyw0rth/NetExec" "PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1" || return 1
   add-symlink "/root/.local/bin/netexec" "nxc"
-  # add-aliases and add-history are already called by install_pipx_tool_git
+  # add-aliases and add-history are already called by install_uv_tool_git
 }
 
 function install_impacket() {
-  _ensure_pipx || return 1
+  _ensure_uv || return 1
 
-  colorecho "  → Installing impacket via pipx from Git"
-  retry-command 3 "pipx install impacket" pipx install "git+https://github.com/fortra/impacket.git" --force || {
-    colorecho "  ✗ Warning: Failed to install impacket via pipx"
+  colorecho "  → Installing impacket via uv from Git"
+  retry-command 3 "uv tool install impacket" uv tool install "git+https://github.com/fortra/impacket.git" --force || {
+    colorecho "  ✗ Warning: Failed to install impacket via uv"
     return 1
   }
-  pipx inject impacket "setuptools<81" >/dev/null 2>&1 || true
+  uv_tool_inject impacket "setuptools<81" >/dev/null 2>&1 || true
 
-  local pipx_home
-  pipx_home="$(pipx environment --value PIPX_HOME 2>/dev/null || printf '%s\n' /root/.local/share/pipx)"
-  local impacket_bin="${pipx_home}/venvs/impacket/bin"
+  local impacket_bin
+  impacket_bin="$(uv tool dir)/impacket/bin"
   local wrapper_dir="/opt/tools/bin"
   mkdir -p "$wrapper_dir"
 
@@ -529,50 +528,64 @@ function install_impacket() {
 }
 
 function install_mitm6() {
-  install_pipx_tool "mitm6" "mitm6"
+  install_uv_tool "mitm6" "mitm6"
 }
 
 function install_wsuks() {
   install_pacman_tool "nftables" || return 1
-  install_pipx_tool "wsuks" "wsuks" "" "--system-site-packages"
+  if command -v wsuks >/dev/null 2>&1; then
+    colorecho "  ✓ wsuks already installed"
+    add-history "wsuks"
+    return 0
+  fi
+  # wsuks imports the system `nftables` Python module (from the pacman package),
+  # which an isolated uv tool venv cannot see; use a system-site-packages venv.
+  local venv_dir="${GIT_INSTALL_DIR}/wsuks-venv"
+  python3 -m venv --system-site-packages "$venv_dir" || return 1
+  retry-command 3 "pip install wsuks" "$venv_dir/bin/pip" install --quiet wsuks || {
+    colorecho "  ✗ Warning: Failed to install wsuks"
+    return 1
+  }
+  add-symlink "$venv_dir/bin/wsuks" "wsuks"
+  add-history "wsuks"
 }
 
 function install_aclpwn() {
-  install_pipx_tool_git "aclpwn" "https://github.com/fox-it/aclpwn.py"
+  install_uv_tool_git "aclpwn" "https://github.com/fox-it/aclpwn.py"
   # aclpwn uses the legacy neo4j.v1 API and pkg_resources.
-  pipx inject --force aclpwn "neo4j<2" "setuptools<81"
+  uv_tool_inject aclpwn "neo4j<2" "setuptools<81"
 }
 
 function install_abuseacl() {
-  install_pipx_tool_git "abuseACL" "https://github.com/AetherBlack/abuseACL"
+  install_uv_tool_git "abuseACL" "https://github.com/AetherBlack/abuseACL"
 }
 
 function install_lsassy() {
-  install_pipx_tool "lsassy" "lsassy"
+  install_uv_tool "lsassy" "lsassy"
 }
 
 function install_donpapi() {
-  install_pipx_tool_git "donpapi" "https://github.com/login-securite/DonPAPI.git"
+  install_uv_tool_git "donpapi" "https://github.com/login-securite/DonPAPI.git"
 }
 
 function install_coercer() {
-  install_pipx_tool "coercer" "coercer"
+  install_uv_tool "coercer" "coercer"
 }
 
 function install_pywhisker() {
-  install_pipx_tool "pywhisker" "pywhisker"
+  install_uv_tool "pywhisker" "pywhisker"
 }
 
 function install_enum4linux_ng() {
-  install_pipx_tool_git "enum4linux-ng" "https://github.com/cddmp/enum4linux-ng.git"
+  install_uv_tool_git "enum4linux-ng" "https://github.com/cddmp/enum4linux-ng.git"
 }
 
 function install_smbmap() {
-  install_pipx_tool "smbmap" "smbmap"
+  install_uv_tool "smbmap" "smbmap"
 }
 
 function install_sprayhound() {
-  install_pipx_tool_git "sprayhound" "https://github.com/Hackndo/sprayhound.git"
+  install_uv_tool_git "sprayhound" "https://github.com/Hackndo/sprayhound.git"
 }
 
 function install_krb5() {
@@ -591,7 +604,7 @@ function install_cyrus_sasl_gssapi() {
 }
 
 function install_smbclientng() {
-  install_pipx_tool "smbclientng" "smbclientng"
+  install_uv_tool "smbclientng" "smbclientng"
 }
 
 function install_smbclient() {
@@ -660,20 +673,20 @@ function install_rusthound() {
 }
 
 function install_bloodbash() {
-  install_pipx_tool_git "bloodbash" "https://github.com/DotNetRussell/BloodBash"
+  install_uv_tool_git "bloodbash" "https://github.com/DotNetRussell/BloodBash"
 }
 
 function install_adwsdomaindump() {
-  install_pipx_tool_git "adwsdomaindump" "https://github.com/mverschu/adwsdomaindump"
+  install_uv_tool_git "adwsdomaindump" "https://github.com/mverschu/adwsdomaindump"
 }
 
 function install_evenmonitor() {
-  install_pipx_tool_git "EVENmonitor" "https://github.com/NeffIsBack/EVENmonitor"
+  install_uv_tool_git "EVENmonitor" "https://github.com/NeffIsBack/EVENmonitor"
   add-history "evenmonitor"
 }
 
 function install_gpoparser() {
-  install_pipx_tool_git "gpoParser" "https://github.com/synacktiv/gpoParser"
+  install_uv_tool_git "gpoParser" "https://github.com/synacktiv/gpoParser"
 }
 
 function install_pygoldengmsa() {
@@ -720,15 +733,15 @@ function install_relayinformer() {
 }
 
 function install_snaffler_ng() {
-  install_pipx_tool "snaffler" "snaffler-ng[socks]" "snaffler" || return 1
+  install_uv_tool "snaffler" "snaffler-ng[socks]" "snaffler" || return 1
   # snaffler-ng 1.6.0 uses Typer's click_type parameter, which was removed
   # from newer Typer releases.
   retry-command 3 "pin snaffler-ng Typer compatibility" \
-    pipx inject --force snaffler-ng "typer==0.15.4"
+    uv_tool_inject snaffler-ng "typer==0.15.4"
 }
 
 function install_soapy() {
-  install_pipx_tool_git "SOAPy" "https://github.com/logangoins/SOAPy"
+  install_uv_tool_git "SOAPy" "https://github.com/logangoins/SOAPy"
 }
 
 function install_kerbrute() {
@@ -791,7 +804,7 @@ function install_powershell() {
 }
 
 function install_ldapsearch_ad() {
-  install_pipx_tool "ldapsearch-ad.py" "ldapsearchad"
+  install_uv_tool "ldapsearch-ad.py" "ldapsearchad"
   add-symlink "/root/.local/bin/ldapsearch-ad.py" "ldapsearch-ad"
   add-history "ldapsearch-ad"
 }
@@ -801,7 +814,7 @@ function install_windapsearch() {
 }
 
 function install_pywerview() {
-  install_pipx_tool "pywerview" "pywerview"
+  install_uv_tool "pywerview" "pywerview"
 }
 
 function install_finduncommonshares() {
@@ -830,24 +843,24 @@ function install_zerologon() {
 }
 
 function install_masky() {
-  install_pipx_tool "masky" "masky"
+  install_uv_tool "masky" "masky"
 }
 
 function install_pre2k() {
-  install_pipx_tool_git "pre2k" "https://github.com/garrettfoster13/pre2k"
+  install_uv_tool_git "pre2k" "https://github.com/garrettfoster13/pre2k"
 }
 
 function install_powerview_py() {
-  install_pipx_tool_git "powerview" "https://github.com/aniqfakhrul/powerview.py"
+  install_uv_tool_git "powerview" "https://github.com/aniqfakhrul/powerview.py"
   add-history "powerview.py"
 }
 
 function install_tdo_dump() {
-  install_pipx_tool_git "tdo-dump" "https://github.com/Goultarde/tdo_dump"
+  install_uv_tool_git "tdo-dump" "https://github.com/Goultarde/tdo_dump"
 }
 
 function install_tombstone() {
-  install_pipx_tool_git "tombstone" "https://github.com/Goultarde/Tombstone.py.git"
+  install_uv_tool_git "tombstone" "https://github.com/Goultarde/Tombstone.py.git"
 }
 
 function install_shadowcoerce() {
@@ -861,11 +874,11 @@ function install_dfscoerce() {
 }
 
 function install_manspider() {
-  install_pipx_tool "manspider" "man-spider"
+  install_uv_tool "manspider" "man-spider"
 }
 
 function install_smtp_user_enum() {
-  install_pipx_tool "smtp-user-enum" "smtp-user-enum"
+  install_uv_tool "smtp-user-enum" "smtp-user-enum"
 }
 
 function install_ntlm_theft() {

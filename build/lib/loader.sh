@@ -6,7 +6,7 @@
 #   source lib/loader.sh
 #
 # Une fois chargé, on peut importer des modules à la demande :
-#   nihil::import lib/registry/pipx
+#   nihil::import lib/registry/uv
 #   nihil::import modules/mod_ad
 #
 # Les imports redondants sont silencieusement ignorés (idempotent).
@@ -38,7 +38,7 @@ declare -gA _NIHIL_MODULES=()
 #
 # Exemples :
 #   nihil::import lib/common
-#   nihil::import lib/registry/pipx modules/mod_ad
+#   nihil::import lib/registry/uv modules/mod_ad
 #
 nihil::import() {
     local module

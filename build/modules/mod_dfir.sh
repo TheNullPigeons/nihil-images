@@ -3,7 +3,7 @@
 # Categories: Malware Triage, Disk Forensics
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 nihil::import lib/registry/git
 

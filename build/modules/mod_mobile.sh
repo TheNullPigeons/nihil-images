@@ -6,7 +6,7 @@
 nihil::import lib/common
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/cargo
 
 # ---------------------------------------------------------------------------
@@ -56,11 +56,11 @@ function install_dex2jar() {
 }
 
 function install_apkleaks() {
-    install_pipx_tool "apkleaks" "apkleaks"
+    install_uv_tool "apkleaks" "apkleaks"
 }
 
 function install_androguard() {
-    install_pipx_tool "androguard" "androguard"
+    install_uv_tool "androguard" "androguard"
 }
 
 function install_apkeep() {
@@ -73,11 +73,11 @@ function install_apkeep() {
 
 function install_frida_tools() {
     # frida ships abi3 wheels, so pipx installs cleanly even on Python 3.14.
-    install_pipx_tool "frida" "frida-tools" "frida"
+    install_uv_tool "frida" "frida-tools" "frida"
 }
 
 function install_objection() {
-    install_pipx_tool "objection" "objection"
+    install_uv_tool "objection" "objection"
 }
 
 # ---------------------------------------------------------------------------
