@@ -1799,6 +1799,13 @@
             "github_repo": "bitplane/tvmux",
             "description": "Record tmux sessions with asciinema",
             "installer": "install_tvmux"
+        },
+        {
+            "name": "aliasr",
+            "cmd": "aliasr",
+            "github_repo": "Mojo8898/aliasr",
+            "description": "TUI launcher for pentest command cheatsheets",
+            "installer": "install_aliasr"
         }
     ],
     "mod_reverse": [

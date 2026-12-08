@@ -316,3 +316,7 @@ function install_mod_misc() {
 function install_tvmux() {
     install_uv_tool_git "tvmux" "https://github.com/bitplane/tvmux.git"
 }
+
+function install_aliasr() {
+    install_uv_tool_git "aliasr" "https://github.com/Mojo8898/aliasr"
+}

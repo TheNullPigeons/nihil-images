@@ -1,0 +1,12 @@
+aliasr
+aliasr scan $IP
+aliasr list
+aliasr init
+aliasr audit
+aliasr clear
+a scan $IP
+a list
+a init
+a audit
+a clear
+a
