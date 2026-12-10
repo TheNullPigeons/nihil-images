@@ -85,13 +85,15 @@ function _firefox_seed_foxyproxy() {
     pip install --quiet --break-system-packages marionette-driver 2>/dev/null || true
 
     # Start Firefox headless; policies.json force-installs FoxyProxy from AMO
-    MOZ_HEADLESS=1 firefox --headless --no-remote \
+    # Recent Firefox ignores --remote-allow-system-access alone: chrome context needs the env var.
+    MOZ_HEADLESS=1 MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 firefox --headless --no-remote \
         --marionette --remote-allow-system-access \
         --profile "$profile_dir" &
     local ff_pid=$!
 
     # Run configuration script (waits for marionette + FoxyProxy internally)
-    python3 /opt/nihil/build/assets/firefox/configure_foxyproxy.py || true
+    python3 /opt/nihil/build/assets/firefox/configure_foxyproxy.py \
+        || colorecho "  ✗ Warning: FoxyProxy Burp entry was not seeded"
 
     # Wait for every policy extension to land in the profile (Wappalyzer is ~37 MB),
     # otherwise it is downloaded at first runtime launch and not pinned until a restart.
@@ -114,7 +116,7 @@ function _firefox_seed_foxyproxy() {
     pkill -9 -f "firefox" 2>/dev/null || true
     wait "$ff_pid" 2>/dev/null || true
 
-    colorecho "  ✓ FoxyProxy pre-configured with Burp Suite (127.0.0.1:8080)"
+    colorecho "  ✓ Firefox profile seeded"
 }
 
 function install_firefox() {
