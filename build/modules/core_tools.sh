@@ -5,6 +5,7 @@
 # éditeurs, multiplexeurs, utilitaires réseau génériques, etc.
 
 nihil::import lib/common
+nihil::import lib/registry/aur
 nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 
@@ -42,6 +43,8 @@ function install_core_environment() {
     xcb-util-cursor && \
     pacman -Scc --noconfirm || return 1
 
+    install_aur_tool "python2" "python2" || return 1
+
     # D-Bus machine-id: GTK/Qt apps like thunar fail to start in a container
     # without it ("Cannot spawn a message bus without a machine-id").
     if [ ! -s /etc/machine-id ]; then
@@ -77,7 +80,7 @@ function install_core_environment() {
     fi
 
     colorecho "Installing nihil-history"
-    install_uv_tool_git "nihil-history" "https://github.com/TheNullPigeons/nihil-history"
+    install_uv_tool_git "nihil-history" "https://github.com/TheNullPigeons/nihil-history@dev"
     add-symlink "/root/.local/bin/nhi" "nhi"
     colorecho "nihil-history installed"
 
@@ -94,7 +97,7 @@ function install_nihil_ntp() {
     local hook_dir="/opt/nihil/config/nihil-ntp"
 
     rm -rf "${src_dir}"
-    git clone --depth 1 "${repo}" "${src_dir}"
+    git clone --depth 1 --branch dev "${repo}" "${src_dir}"
 
     install -Dm755 "${src_dir}/nihil-ntp" /opt/tools/bin/nihil-ntp
     install -Dm644 "${src_dir}/hook.sh" "${hook_dir}/hook.sh"
