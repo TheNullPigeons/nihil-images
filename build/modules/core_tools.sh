@@ -90,14 +90,11 @@ function install_core_environment() {
 function install_nihil_ntp() {
     colorecho "Installing nihil-ntp"
     local repo="https://github.com/TheNullPigeons/nihil-ntp.git"
-    local ref="9f983a2128cf0e395a7fe093c9b483df5abc8a17"
     local src_dir="/opt/tools/src/nihil-ntp"
     local hook_dir="/opt/nihil/config/nihil-ntp"
 
     rm -rf "${src_dir}"
     git clone --depth 1 "${repo}" "${src_dir}"
-    git -C "${src_dir}" fetch --depth 1 origin "${ref}"
-    git -C "${src_dir}" checkout --detach "${ref}"
 
     install -Dm755 "${src_dir}/nihil-ntp" /opt/tools/bin/nihil-ntp
     install -Dm644 "${src_dir}/hook.sh" "${hook_dir}/hook.sh"
