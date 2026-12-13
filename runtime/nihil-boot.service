@@ -1,0 +1,13 @@
+[Unit]
+Description=Nihil resources and runtime setup
+After=local-fs.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/nihil/runtime/entrypoint.sh systemd-setup
+RemainAfterExit=yes
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

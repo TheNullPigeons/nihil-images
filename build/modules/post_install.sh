@@ -17,6 +17,9 @@ function install_list_tools() {
 function post_install() {
     colorecho "Running post-install cleanup"
     install_list_tools
+    install -Dm644 /opt/nihil/runtime/nihil-boot.service /etc/systemd/system/nihil-boot.service
+    mkdir -p /etc/systemd/system/multi-user.target.wants
+    ln -sfn /etc/systemd/system/nihil-boot.service /etc/systemd/system/multi-user.target.wants/nihil-boot.service
 
     rm -rf /var/cache/pacman/pkg/ /var/lib/pacman/sync/
 
