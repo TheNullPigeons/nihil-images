@@ -32,6 +32,10 @@ function install_socat() {
     install_pacman_tool "socat"
 }
 
+function install_redis_cli() {
+    install_pacman_tool "valkey"
+}
+
 function install_wireshark_cli() {
     install_pacman_tool "wireshark-cli"
 }

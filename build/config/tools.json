@@ -1189,6 +1189,12 @@
             "installer": "install_socat"
         },
         {
+            "name": "redis-cli",
+            "cmd": "redis-cli",
+            "description": "Redis command-line client",
+            "installer": "install_redis_cli"
+        },
+        {
             "name": "wireshark-cli",
             "cmd": "tshark",
             "description": "Network protocol analyzer (CLI)",
