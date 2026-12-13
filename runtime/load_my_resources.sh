@@ -81,53 +81,80 @@ function deploy_tmux() {
 # Burp CA
 # ---------------------------------------------------------------------------
 
-function deploy_burp_ca() {
+function deploy_burp_ca() (
     local burp_jar="/opt/tools/BurpSuiteCommunity/BurpSuiteCommunity.jar"
     local burp_conf="/opt/tools/BurpSuiteCommunity/conf.json"
     local ca_path="/opt/tools/BurpSuiteCommunity/cacert.der"
+    local burp_launcher="/opt/tools/bin/burpsuite"
 
     [[ -f "$burp_jar" ]] || return 0
+    [[ -x "$burp_launcher" ]] || return 0
     command -v certutil > /dev/null 2>&1 || return 0
+    if ss -H -ltn 'sport = :8080' | grep -q .; then
+        echo "[NIHIL] Port 8080 is already in use; skipping automatic Burp CA import."
+        return 1
+    fi
 
     echo "[NIHIL] Generating Burp CA certificate..."
+    local ca_tmp burp_pid="" input=$'\n' retried=0 status deadline ready
+    ca_tmp=$(mktemp "${ca_path}.XXXXXX") || return 1
+    trap 'rm -f "$ca_tmp"; if [[ -n "$burp_pid" ]]; then
+        kill "$burp_pid" 2>/dev/null || true
+        timeout 5 tail --pid="$burp_pid" -f /dev/null >/dev/null 2>&1 || kill -KILL "$burp_pid" 2>/dev/null || true
+        wait "$burp_pid" 2>/dev/null || true
+    fi' EXIT
 
-    # Start Burp headlessly and wait for proxy to be up
-    local burp_port=8080
-    echo y | java -Djava.awt.headless=true -jar "$burp_jar" \
-        --config-file="$burp_conf" > /dev/null 2>&1 &
-    local burp_pid=$!
-
-    local timeout=0
-    while ! curl -sf "http://127.0.0.1:${burp_port}/cert" -o /dev/null 2>/dev/null; do
-        sleep 1
-        timeout=$((timeout + 1))
-        if (( timeout >= 60 )); then
-            echo "[NIHIL] Burp CA timeout, skipping."
-            kill "$burp_pid" 2>/dev/null
+    while true; do
+        # The launcher selects Burp's JDK without changing Java 11 needed by Neo4j.
+        printf '%s' "$input" | JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Djava.awt.headless=true" \
+            "$burp_launcher" --config-file="$burp_conf" &
+        burp_pid=$!
+        deadline=$((SECONDS + 60))
+        ready=0
+        while kill -0 "$burp_pid" 2>/dev/null; do
+            if curl --noproxy '*' -sf --connect-timeout 1 --max-time 2 \
+                http://127.0.0.1:8080/cert -o "$ca_tmp" && \
+                openssl x509 -inform DER -in "$ca_tmp" -noout >/dev/null 2>&1; then
+                ready=1
+                break
+            fi
+            if (( SECONDS >= deadline )); then
+                echo "[NIHIL] Burp CA timeout, skipping."
+                return 1
+            fi
+            sleep 1
+        done
+        (( ready )) && break
+        if wait "$burp_pid"; then status=0; else status=$?; fi
+        burp_pid=""
+        # shortcut: Burp uses exit 11 for an unaccepted EULA; revisit if upstream changes its startup codes.
+        if [[ "$status" == 11 && "$retried" == 0 ]]; then
+            input=$'y\n\n'
+            retried=1
+        else
+            echo "[NIHIL] Burp exited before its certificate was available (status $status)."
             return 1
         fi
     done
 
-    curl -sf "http://127.0.0.1:${burp_port}/cert" -o "$ca_path"
-    kill "$burp_pid" 2>/dev/null
-    wait "$burp_pid" 2>/dev/null
+    mv "$ca_tmp" "$ca_path" || return 1
 
     # Trust in Firefox (Nihil profile)
     local ff_profile="/root/.mozilla/firefox/nihil.Nihil"
     if [[ -d "$ff_profile" ]]; then
-        certutil -A -n "Burp CA" -t "CT,," -i "$ca_path" -d "sql:${ff_profile}/" 2>/dev/null \
-            && echo "[NIHIL] Burp CA trusted in Firefox"
+        certutil -A -n "Burp CA" -t "CT,," -i "$ca_path" -d "sql:${ff_profile}/" || return 1
+        echo "[NIHIL] Burp CA trusted in Firefox"
     fi
 
     # Trust in Chromium (NSS database)
     local nss_dir="/root/.pki/nssdb"
-    if [[ ! -d "$nss_dir" ]]; then
+    if [[ ! -f "$nss_dir/cert9.db" ]]; then
         mkdir -p "$nss_dir"
-        certutil -N -d "sql:${nss_dir}" --empty-password 2>/dev/null
+        certutil -N -d "sql:${nss_dir}" --empty-password || return 1
     fi
-    certutil -A -n "Burp CA" -t "CT,," -i "$ca_path" -d "sql:${nss_dir}" 2>/dev/null \
-        && echo "[NIHIL] Burp CA trusted in Chromium"
-}
+    certutil -A -n "Burp CA" -t "CT,," -i "$ca_path" -d "sql:${nss_dir}" || return 1
+    echo "[NIHIL] Burp CA trusted in Chromium"
+)
 
 # ---------------------------------------------------------------------------
 # User setup script
@@ -148,7 +175,14 @@ init_my_resources
 deploy_zsh
 deploy_nvim
 deploy_tmux
-deploy_burp_ca
 run_user_setup
+
+# Certificate generation is optional and must not hold up the shell or systemd boot.
+mkdir -p /var/log/nihil
+(
+    umask 077
+    exec > /var/log/nihil/burp-ca.log 2>&1
+    deploy_burp_ca
+) </dev/null &
 
 echo "[NIHIL] my-resources déployés avec succès."
