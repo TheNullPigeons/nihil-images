@@ -9,6 +9,43 @@ nihil::import lib/registry/aur
 nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 
+function install_python2() {
+    if command -v python2 >/dev/null 2>&1; then
+        add-aliases "python2"
+        add-history "python2"
+        return 0
+    fi
+    if [[ "$(uname -m)" != x86_64 ]]; then
+        colorecho "  ✗ The prebuilt Python 2 runtime requires x86_64"
+        return 1
+    fi
+
+    local work_dir
+    work_dir=$(mktemp -d) || return 1
+    # Extract the CPython runtime once; AppImage/FUSE is not used at runtime.
+    if (
+        cd "$work_dir" &&
+        download-retry "https://github.com/niess/python-appimage/releases/download/python2.7/python2.7.18-cp27-cp27mu-manylinux1_x86_64.AppImage" python2.AppImage &&
+        printf '%s  %s\n' "5b8a63693f8718d64559c08de8016c598b78d52271f5f0b3d35c6e60ca0e1532" python2.AppImage | sha256sum -c - &&
+        chmod +x python2.AppImage &&
+        ./python2.AppImage --appimage-extract >/dev/null &&
+        install -d /opt/python2 /usr/local/bin /usr/local/ssl/ssl &&
+        cp -a squashfs-root/opt/python2.7/. /opt/python2/ &&
+        chmod -R a+rX /opt/python2 &&
+        { [[ -e /usr/local/ssl/ssl/cert.pem ]] || ln -s /etc/ssl/certs/ca-certificates.crt /usr/local/ssl/ssl/cert.pem; } &&
+        /opt/python2/bin/python2.7 -c 'import ssl, ctypes, sqlite3, bz2, zlib' &&
+        ln -sf /opt/python2/bin/python2.7 /usr/local/bin/python2 &&
+        ln -sf /opt/python2/bin/python2.7 /usr/local/bin/python2.7
+    ); then
+        rm -rf "$work_dir"
+        add-aliases "python2"
+        add-history "python2"
+    else
+        rm -rf "$work_dir"
+        return 1
+    fi
+}
+
 function install_core_environment() {
     colorecho "Installing core CLI tools (editors, tmux, fzf, etc.)"
 
@@ -43,7 +80,7 @@ function install_core_environment() {
     xcb-util-cursor && \
     pacman -Scc --noconfirm || return 1
 
-    install_aur_tool "python2" "python2" || return 1
+    install_python2 || return 1
 
     # D-Bus machine-id: GTK/Qt apps like thunar fail to start in a container
     # without it ("Cannot spawn a message bus without a machine-id").
