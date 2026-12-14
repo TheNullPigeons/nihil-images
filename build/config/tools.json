@@ -1055,6 +1055,13 @@
             "installer": "install_tplmap"
         },
         {
+            "name": "sstimap",
+            "cmd": "sstimap",
+            "github_repo": "Goultarde/SSTImap",
+            "description": "Server-Side Template Injection detection and exploitation",
+            "installer": "install_sstimap"
+        },
+        {
             "name": "nosqlmap",
             "cmd": "nosqlmap",
             "github_repo": "codingo/NoSQLMap",

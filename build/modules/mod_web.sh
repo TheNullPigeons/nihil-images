@@ -211,6 +211,10 @@ function install_tplmap() {
     install_git_tool "tplmap" "https://github.com/epinna/tplmap" "tplmap.py"
 }
 
+function install_sstimap() {
+    install_uv_tool_git "sstimap" "https://github.com/Goultarde/SSTImap"
+}
+
 function install_nosqlmap() {
     install_git_tool_venv "nosqlmap" "https://github.com/codingo/NoSQLMap" "nosqlmap.py" \
         "CouchDB httplib2 ipcalc pbkdf2 pymongo requests fissix" "yes"
