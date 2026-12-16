@@ -1,0 +1,10 @@
+pyclishot -o $OUTPUT.png "$COMMAND"
+pyclishot -o $OUTPUT.png --light "$COMMAND"
+pyclishot -o $OUTPUT.png --theme kali "$COMMAND"
+pyclishot -o $OUTPUT.png --theme exegol "$COMMAND"
+pyclishot -o $OUTPUT.png -t "$TARGET" "$COMMAND"
+pyclishot -o $OUTPUT.png --head 20 "$COMMAND"
+pyclishot -o $OUTPUT.png --tail 20 "$COMMAND"
+pyclishot -o $OUTPUT.png -H "$TARGET" "$COMMAND"
+pyclishot -o $OUTPUT.png --no-background "$COMMAND"
+pyclishot -o $OUTPUT.png "$COMMAND" @$FILE

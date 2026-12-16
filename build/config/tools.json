@@ -1826,6 +1826,13 @@
             "github_repo": "Mojo8898/aliasr",
             "description": "TUI launcher for pentest command cheatsheets",
             "installer": "install_aliasr"
+        },
+        {
+            "name": "pyclishot",
+            "cmd": "pyclishot",
+            "github_repo": "mpgn/pyclishot",
+            "description": "PNG screenshots of terminal command output",
+            "installer": "install_pyclishot"
         }
     ],
     "mod_reverse": [

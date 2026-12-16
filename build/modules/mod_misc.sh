@@ -322,3 +322,7 @@ function install_tvmux() {
 function install_aliasr() {
     install_uv_tool_git "aliasr" "https://github.com/Mojo8898/aliasr"
 }
+
+function install_pyclishot() {
+    install_uv_tool "pyclishot" "pyclishot"
+}
