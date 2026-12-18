@@ -102,6 +102,8 @@ function install_core_environment() {
 
     add-aliases "fzf"
     add-history "fzf"
+    add-aliases "wget"
+    add-history "wget"
     add-aliases "zoxide"
     add-history "zoxide"
     add-aliases "yazi"

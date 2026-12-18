@@ -1,0 +1,2 @@
+download-web-images "$URL"
+download-web-images "$URL" jpg,jpeg,png,gif,webp,svg images/
