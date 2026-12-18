@@ -205,44 +205,6 @@ function package_base() {
         done < "/opt/nihil/build/config/zsh_history"
     fi
 
-    # Ajouter /root/.local/bin au PATH pour bash (via /etc/profile)
-    colorecho "Adding /root/.local/bin to system PATH"
-    if ! grep -q "/root/.local/bin" /etc/profile 2>/dev/null; then
-        {
-            echo ""
-            echo "# Add /root/.local/bin to PATH (pipx, user-installed tools)"
-            echo "export PATH=\"/root/.local/bin:\$PATH\""
-        } >> /etc/profile
-    fi
-
-    # Ajouter aussi dans /root/.bashrc pour bash interactif
-    if [ ! -f "/root/.bashrc" ] || ! grep -q "/root/.local/bin" /root/.bashrc 2>/dev/null; then
-        {
-            echo ""
-            echo "# Add /root/.local/bin to PATH (pipx, user-installed tools)"
-            echo "export PATH=\"/root/.local/bin:\$PATH\""
-        } >> /root/.bashrc
-    fi
-
-    # Ajouter /opt/tools/bin au PATH pour bash (via /etc/profile)
-    colorecho "Adding /opt/tools/bin to system PATH"
-    if ! grep -q "/opt/tools/bin" /etc/profile 2>/dev/null; then
-        {
-            echo ""
-            echo "# Add /opt/tools/bin to PATH (nihil custom tools)"
-            echo "export PATH=\"/opt/tools/bin:\$PATH\""
-        } >> /etc/profile
-    fi
-
-    # Ajouter aussi dans /root/.bashrc pour bash interactif
-    if [ ! -f "/root/.bashrc" ] || ! grep -q "/opt/tools/bin" /root/.bashrc 2>/dev/null; then
-        {
-            echo ""
-            echo "# Add /opt/tools/bin to PATH (nihil custom tools)"
-            echo "export PATH=\"/opt/tools/bin:\$PATH\""
-        } >> /root/.bashrc
-    fi
-
     # Try to set zsh as default shell for root (non bloquant)
     if command -v chsh >/dev/null 2>&1; then
         chsh -s /usr/bin/zsh root || true

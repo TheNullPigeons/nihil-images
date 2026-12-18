@@ -44,6 +44,10 @@ RUN --mount=type=secret,id=github_token chmod +x entrypoint.sh && \
     ./entrypoint.sh healthcheck core_tools mod_ad mod_web mod_osint mod_network mod_credential mod_pwn mod_c2 mod_misc mod_reverse mod_crypto mod_forensics mod_hunt mod_dfir mod_mobile mod_wordlists && \
     ./entrypoint.sh post_install
 
+# Single source of the tool dirs PATH: every shell and `docker exec` inherits it.
+# Java and Perl dirs come from /etc/profile.d, which only login shells read.
+ENV PATH="/root/go/bin:/opt/tools/bin:/root/.local/bin:/root/.cargo/bin:${PATH}:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl"
+
 WORKDIR /workspace
 SHELL ["/usr/bin/zsh", "-c"]
 ENTRYPOINT ["/opt/nihil/runtime/entrypoint.sh"]
