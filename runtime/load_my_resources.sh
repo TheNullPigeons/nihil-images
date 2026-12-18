@@ -78,6 +78,22 @@ function deploy_tmux() {
 }
 
 # ---------------------------------------------------------------------------
+# zellij
+# ---------------------------------------------------------------------------
+function deploy_zellij() {
+    if [[ -d "$MY_SETUP_PATH/zellij" ]]; then
+        # config.kdl, layouts/, themes/... are used as-is.
+        if [[ -n "$(ls -A "$MY_SETUP_PATH/zellij")" ]]; then
+            mkdir -p ~/.config/zellij
+            cp -r "$MY_SETUP_PATH/zellij/." ~/.config/zellij/
+        fi
+    else
+        mkdir -p "$MY_SETUP_PATH/zellij"
+        chmod 770 "$MY_SETUP_PATH/zellij"
+    fi
+}
+
+# ---------------------------------------------------------------------------
 # Burp CA
 # ---------------------------------------------------------------------------
 
@@ -175,6 +191,7 @@ init_my_resources
 deploy_zsh
 deploy_nvim
 deploy_tmux
+deploy_zellij
 run_user_setup
 
 # Certificate generation is optional and must not hold up the shell or systemd boot.
