@@ -24,6 +24,13 @@ function install_metasploit() {
         "--without test development" \
         "metasploit" || return 1
 
+    # Metasploit's SSH handler only guarded OpenSSL 3; Arch currently ships OpenSSL 4.
+    local reverse_ssh="$repo_dir/lib/msf/core/handler/reverse_ssh.rb"
+    sed -i \
+        -e "s/OpenSSL::OPENSSL_LIBRARY_VERSION.start_with? 'OpenSSL 3'/Gem::Version.new(OpenSSL::OPENSSL_LIBRARY_VERSION.delete_prefix('OpenSSL ').split.first) >= Gem::Version.new('3')/" \
+        -e "s/OpenSSL::OPENSSL_LIBRARY_VERSION.start_with?('OpenSSL 3')/Gem::Version.new(OpenSSL::OPENSSL_LIBRARY_VERSION.delete_prefix('OpenSSL ').split.first) >= Gem::Version.new('3')/" \
+        "$reverse_ssh"
+
     # Metasploit-specific configuration (PostgreSQL, PEASS module)
     colorecho "  → Configuring Metasploit-specific settings"
 
