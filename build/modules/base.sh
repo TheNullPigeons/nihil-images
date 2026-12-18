@@ -31,6 +31,7 @@ function package_base() {
     openssh \
     sshpass \
     openvpn \
+    wireguard-tools \
     docker \
     docker-compose \
     python-pipx \
