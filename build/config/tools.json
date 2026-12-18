@@ -1227,6 +1227,13 @@
             "installer": "install_bettercap"
         },
         {
+            "name": "bettercap-ui",
+            "check_path": "/usr/share/bettercap/ui",
+            "github_repo": "bettercap/ui",
+            "description": "Bettercap web UI (start with: bettercap -caplet http-ui)",
+            "installer": "install_bettercap_ui"
+        },
+        {
             "name": "fping",
             "cmd": "fping",
             "description": "Fast ICMP host discovery",

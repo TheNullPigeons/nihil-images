@@ -53,6 +53,8 @@ function install_fping() {
 }
 
 function install_bettercap_ui() {
+    # The UI is static files only; the http-ui caplet from bettercap-caplets serves them.
+    install_pacman_tool "bettercap-caplets" || return 1
     install_aur_tool "bettercap-ui"
 }
 
