@@ -55,6 +55,7 @@ function install_core_environment() {
     neovim \
     less \
     tmux \
+    zellij \
     terminator \
     fzf \
     zoxide \

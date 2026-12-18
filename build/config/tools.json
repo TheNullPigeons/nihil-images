@@ -28,6 +28,13 @@
             "installer": "install_core_environment"
         },
         {
+            "name": "zellij",
+            "cmd": "zellij",
+            "github_repo": "zellij-org/zellij",
+            "description": "Terminal multiplexer",
+            "installer": "install_core_environment"
+        },
+        {
             "name": "terminator",
             "cmd": "terminator",
             "description": "Graphical terminal emulator with split panes",
