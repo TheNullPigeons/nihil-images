@@ -24,7 +24,7 @@ install_pacman_tool() {
         _ "$pkg_name" || {
         colorecho "  ⟳ Retrying $pkg_name with --overwrite (pip/pacman file conflicts)"
         retry-command 3 "pacman install $pkg_name with --overwrite" \
-            pacman -S --noconfirm --needed --overwrite '/usr/lib/python3.*/site-packages/*' "$pkg_name" || {
+            pacman -S --noconfirm --needed --overwrite '*' "$pkg_name" || {
             colorecho "  ✗ Warning: Failed to install $pkg_name via pacman"
             return 1
         }
@@ -50,7 +50,7 @@ install_pacman_tools() {
         _ "${packages[@]}" || {
         colorecho "  ⟳ Retrying with --overwrite (pip/pacman file conflicts)"
         retry-command 3 "pacman install packages with --overwrite" \
-            pacman -S --noconfirm --needed --overwrite '/usr/lib/python3.*/site-packages/*' "${packages[@]}" || {
+            pacman -S --noconfirm --needed --overwrite '*' "${packages[@]}" || {
             colorecho "Warning: Some packages failed to install"
             return 1
         }

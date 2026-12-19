@@ -13,6 +13,7 @@ LABEL org.nihil.tag="${TAG}"
 LABEL org.nihil.version="${VERSION}"
 LABEL org.nihil.build_date="${BUILD_DATE}"
 LABEL org.nihil.app="Nihil"
+LABEL org.nihil.systemd="1"
 LABEL org.nihil.variant="full"
 
 COPY build /opt/nihil/build/
@@ -22,7 +23,7 @@ RUN chmod +x /opt/nihil/runtime/entrypoint.sh /opt/nihil/runtime/load_my_resourc
 WORKDIR /opt/nihil/build
 SHELL ["/bin/bash", "-c"]
 
-RUN chmod +x entrypoint.sh && \
+RUN --mount=type=secret,id=github_token chmod +x entrypoint.sh && \
     ./entrypoint.sh package_base && \
     ./entrypoint.sh install_core_tools && \
     ./entrypoint.sh install_mod_ad && \
@@ -42,6 +43,10 @@ RUN chmod +x entrypoint.sh && \
     ./entrypoint.sh install_mod_wordlists && \
     ./entrypoint.sh healthcheck core_tools mod_ad mod_web mod_osint mod_network mod_credential mod_pwn mod_c2 mod_misc mod_reverse mod_crypto mod_forensics mod_hunt mod_dfir mod_mobile mod_wordlists && \
     ./entrypoint.sh post_install
+
+# Single source of the tool dirs PATH: every shell and `docker exec` inherits it.
+# Java and Perl dirs come from /etc/profile.d, which only login shells read.
+ENV PATH="/root/go/bin:/opt/tools/bin:/root/.local/bin:/root/.cargo/bin:${PATH}:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl"
 
 WORKDIR /workspace
 SHELL ["/usr/bin/zsh", "-c"]

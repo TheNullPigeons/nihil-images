@@ -2,7 +2,7 @@
 """
 Pre-seed FoxyProxy with Burp Suite proxy (127.0.0.1:8080) via marionette.
 
-Firefox must be running with:
+Firefox must be running with MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 and:
   --headless --marionette --remote-allow-system-access --profile <dir>
 
 FoxyProxy must already be installed (force_installed via policies.json).

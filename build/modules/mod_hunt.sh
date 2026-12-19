@@ -3,7 +3,7 @@
 # Categories: Log Analysis/Threat Hunting, SIEM
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 nihil::import lib/registry/go
 
@@ -91,7 +91,7 @@ function install_hayabusa() {
 }
 
 function install_sigma_cli() {
-    install_pipx_tool "sigma" "sigma-cli"
+    install_uv_tool "sigma" "sigma-cli"
 }
 
 # ===========================================================================

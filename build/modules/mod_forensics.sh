@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
 nihil::import lib/registry/gem
@@ -14,7 +14,7 @@ nihil::import lib/registry/git
 # ---------------------------------------------------------------------------
 
 function install_volatility3() {
-    install_pipx_tool "vol" "volatility3"
+    install_uv_tool "vol" "volatility3"
     add-history "volatility3"
 }
 

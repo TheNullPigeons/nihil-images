@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/cargo
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
@@ -15,11 +15,11 @@ nihil::import lib/registry/git
 # ---------------------------------------------------------------------------
 
 function install_pypykatz() {
-    install_pipx_tool "pypykatz" "pypykatz"
+    install_uv_tool "pypykatz" "pypykatz"
 }
 
 function install_defaultcreds_cheat_sheet() {
-    install_pipx_tool "creds" "defaultcreds-cheat-sheet"
+    install_uv_tool "creds" "defaultcreds-cheat-sheet"
 }
 
 function install_trufflehog() {
@@ -57,15 +57,15 @@ function install_john() {
 }
 
 function install_xortool() {
-    install_pipx_tool "xortool" "xortool"
+    install_uv_tool "xortool" "xortool"
     if command -v xortool-xor >/dev/null 2>&1; then
         add-history "xortool"
         return 0
     fi
-    local pipx_bin_dir
-    pipx_bin_dir="$(pipx environment --value PIPX_BIN_DIR 2>/dev/null || printf '%s\n' /root/.local/bin)"
-    if [ -x "$pipx_bin_dir/xortool-xor" ]; then
-        ln -sf "$pipx_bin_dir/xortool-xor" /usr/bin/xortool-xor || true
+    local uv_bin_dir
+    uv_bin_dir="$(uv tool dir --bin 2>/dev/null || printf '%s\n' /root/.local/bin)"
+    if [ -x "$uv_bin_dir/xortool-xor" ]; then
+        ln -sf "$uv_bin_dir/xortool-xor" /usr/bin/xortool-xor || true
     fi
     add-history "xortool"
 }
@@ -95,7 +95,7 @@ function install_patator() {
 }
 
 function install_name_that_hash() {
-    install_pipx_tool "nth" "name-that-hash"
+    install_uv_tool "nth" "name-that-hash"
 }
 
 function install_pdfcrack() {

@@ -1,0 +1,8 @@
+download-web-images() {
+    if [[ $# -lt 1 || $# -gt 3 ]]; then
+        echo 'Usage: download-web-images <url> [extensions] [directory]' >&2
+        echo 'Example: download-web-images http://10.10.10.10:8009 jpg,png images/' >&2
+        return 2
+    fi
+    wget -r -l 5 -nd -np -A "${2:-jpg,jpeg,png,gif,webp,svg}" -P "${3:-images/}" "$1"
+}

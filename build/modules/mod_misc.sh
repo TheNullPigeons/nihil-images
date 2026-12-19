@@ -6,7 +6,7 @@ nihil::import lib/registry/git
 nihil::import lib/registry/aur
 nihil::import lib/registry/go
 nihil::import lib/registry/pacman
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 
 # ---------------------------------------------------------------------------
 # Individual install functions
@@ -69,36 +69,54 @@ function _firefox_seed_foxyproxy() {
     mkdir -p "$profile_dir" /root/.mozilla/firefox
 
     # Create profiles.ini so Firefox picks up the nihil profile on first launch
-    cat > /root/.mozilla/firefox/profiles.ini << 'EOF'
-[Profile0]
-Name=Nihil
-IsRelative=1
-Path=nihil.Nihil
-Default=1
+    cat > /root/.mozilla/firefox/profiles.ini <<- 'EOF'
+	[Profile0]
+	Name=Nihil
+	IsRelative=1
+	Path=nihil.Nihil
+	Default=1
 
-[General]
-StartWithLastProfile=1
-Version=2
-EOF
+	[General]
+	StartWithLastProfile=1
+	Version=2
+	EOF
 
     # Install marionette driver (needed only at build time)
     pip install --quiet --break-system-packages marionette-driver 2>/dev/null || true
 
     # Start Firefox headless; policies.json force-installs FoxyProxy from AMO
-    MOZ_HEADLESS=1 firefox --headless --no-remote \
+    # Recent Firefox ignores --remote-allow-system-access alone: chrome context needs the env var.
+    MOZ_HEADLESS=1 MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 firefox --headless --no-remote \
         --marionette --remote-allow-system-access \
         --profile "$profile_dir" &
     local ff_pid=$!
 
     # Run configuration script (waits for marionette + FoxyProxy internally)
-    python3 /opt/nihil/build/assets/firefox/configure_foxyproxy.py || true
+    python3 /opt/nihil/build/assets/firefox/configure_foxyproxy.py \
+        || colorecho "  ✗ Warning: FoxyProxy Burp entry was not seeded"
+
+    # Wait for every policy extension to land in the profile (Wappalyzer is ~37 MB),
+    # otherwise it is downloaded at first runtime launch and not pinned until a restart.
+    local ext_ids all_present
+    ext_ids=$(python3 -c 'import json;print(" ".join(json.load(open("/usr/lib/firefox/distribution/policies.json"))["policies"]["ExtensionSettings"]))')
+    for _ in $(seq 180); do
+        all_present=1
+        for id in $ext_ids; do
+            [[ -f "$profile_dir/extensions/$id.xpi" ]] || all_present=0
+        done
+        (( all_present )) && break
+        sleep 1
+    done
+    (( all_present )) || colorecho "  ✗ Warning: some Firefox extensions were not installed at build time"
+    # Let the last extension start so its toolbar placement is saved
+    sleep 5
 
     kill "$ff_pid" 2>/dev/null
     pkill -9 -P "$ff_pid" 2>/dev/null || true
     pkill -9 -f "firefox" 2>/dev/null || true
     wait "$ff_pid" 2>/dev/null || true
 
-    colorecho "  ✓ FoxyProxy pre-configured with Burp Suite (127.0.0.1:8080)"
+    colorecho "  ✓ Firefox profile seeded"
 }
 
 function install_firefox() {
@@ -121,13 +139,13 @@ function install_chromium() {
     chmod +x /opt/tools/bin/chromium
     # Force-install extensions via policy (downloaded on first launch)
     mkdir -p /etc/chromium/policies/managed
-    cat > /etc/chromium/policies/managed/extensions.json << 'EOF'
-{
-  "ExtensionInstallForcelist": [
-    "gcknhkkoolaabfmlnjonogaaifnjlfnp;https://clients2.google.com/service/update2/crx"
-  ]
-}
-EOF
+    cat > /etc/chromium/policies/managed/extensions.json <<- 'EOF'
+	{
+	  "ExtensionInstallForcelist": [
+	    "gcknhkkoolaabfmlnjonogaaifnjlfnp;https://clients2.google.com/service/update2/crx"
+	  ]
+	}
+	EOF
 }
 function install_chrony() {
     install_pacman_tool "chrony"
@@ -148,8 +166,46 @@ function install_sqlitebrowser() {
 }
 
 function install_mongosh() {
-    install_pacman_tool "mongosh" || install_pacman_tool "mongodb-mongosh" || \
-        colorecho "  ✗ Warning: mongosh package not available"
+    if ! command -v mongosh >/dev/null 2>&1; then
+        (
+            local arch asset archive url sha tmp
+            case "$(uname -m)" in
+                x86_64) arch=x64 ;;
+                aarch64) arch=arm64 ;;
+                *) echo "Unsupported architecture for mongosh: $(uname -m)" >&2; exit 1 ;;
+            esac
+            tmp=$(mktemp -d) || exit 1
+            trap 'rm -rf -- "$tmp"' EXIT
+            cd "$tmp" || exit 1
+            download-retry "https://api.github.com/repos/mongodb-js/mongosh/releases/latest" release.json || exit 1
+            asset=$(python3 - "$arch" <<-'PY'
+			import json
+			import re
+			import sys
+
+			with open("release.json") as stream:
+			    release = json.load(stream)
+			tag = release["tag_name"]
+			filename = f"mongosh-{tag.removeprefix('v')}-linux-{sys.argv[1]}.tgz"
+			url = f"https://github.com/mongodb-js/mongosh/releases/download/{tag}/{filename}"
+			for asset in release["assets"]:
+			    digest = asset.get("digest") or ""
+			    if asset["browser_download_url"] == url and re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+			        print(filename, url, digest.removeprefix("sha256:"))
+			        break
+			else:
+			    sys.exit(f"No verified mongosh release asset for {sys.argv[1]}")
+			PY
+            ) || exit 1
+            read -r archive url sha <<< "$asset"
+            archive=${archive%.tgz}
+            download-retry "$url" "${archive}.tgz" &&
+                printf '%s  %s\n' "$sha" "${archive}.tgz" | sha256sum -c - &&
+                tar -xzf "${archive}.tgz" &&
+                "./${archive}/bin/mongosh" --version &&
+                install -m 755 "${archive}/bin/mongosh" /opt/tools/bin/mongosh
+        ) || return 1
+    fi
     install_pacman_tool "mongodb-tools" || colorecho "  ✗ Warning: mongodb-tools package not available"
     add-aliases "mongosh"
     add-history "mongosh"
@@ -232,7 +288,7 @@ function install_aws_cli() {
 }
 
 function install_pacu() {
-    install_pipx_tool "pacu" "pacu"
+    install_uv_tool "pacu" "pacu"
 }
 
 function install_rdate() {
@@ -260,5 +316,13 @@ function install_mod_misc() {
 }
 
 function install_tvmux() {
-    install_pipx_tool_git "tvmux" "https://github.com/bitplane/tvmux.git"
+    install_uv_tool_git "tvmux" "https://github.com/bitplane/tvmux.git"
+}
+
+function install_aliasr() {
+    install_uv_tool_git "aliasr" "https://github.com/Mojo8898/aliasr"
+}
+
+function install_pyclishot() {
+    install_uv_tool "pyclishot" "pyclishot"
 }

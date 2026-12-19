@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/cargo
 nihil::import lib/registry/pacman
 nihil::import lib/registry/aur
@@ -17,11 +17,11 @@ nihil::import lib/registry/gem
 # ---------------------------------------------------------------------------
 
 function install_bloodhound_python() {
-  install_pipx_tool "bloodhound" "bloodhound"
+  install_uv_tool "bloodhound" "bloodhound"
 }
 
 function install_bloodhound_ce_python() {
-  install_pipx_tool "bloodhound-ce-python" "bloodhound-ce"
+  install_uv_tool "bloodhound-ce-python" "bloodhound-ce"
 }
 
 # Neo4j 4.4.x is the shared graph backend for both BloodHound CE desktop and the
@@ -61,10 +61,11 @@ function install_neo4j() {
     printf '#!/bin/bash\nexec "%s/bin/%s" "$@"\n' "${neo4j_home}" "${bin}" >"/opt/tools/bin/${bin}"
     chmod +x "/opt/tools/bin/${bin}"
   done
-  # Best-effort pre-seed: only takes effect on a pristine data dir (before the
-  # Neo4j system db is created). Once that db exists this silently no-ops, so the
-  # bloodhound-ce launcher self-heals the password at runtime instead.
-  neo4j-admin set-initial-password fly2own1 >/dev/null 2>&1 || true
+  # Docker build runs non-login Bash, so profile PATH additions are not loaded.
+  /opt/tools/bin/neo4j-admin set-initial-password fly2own >/dev/null 2>&1 || {
+    colorecho "  ✗ Failed to set Neo4j's initial password"
+    return 1
+  }
   add-history "neo4j"
 }
 
@@ -78,6 +79,8 @@ function install_bloodhound_ce_desktop() {
   local tag_name
 
   if command -v bloodhound-ce >/dev/null 2>&1; then
+    cp "${NIHIL_BUILD}/lib/installers/bloodhound-ce/bloodhound-ce" /opt/tools/bin/bloodhound-ce
+    chmod +x /opt/tools/bin/bloodhound-ce
     colorecho "  ✓ bloodhound-ce already installed"
     add-aliases "bloodhound-ce"
     add-history "bloodhound-ce"
@@ -154,8 +157,8 @@ function install_bloodhound_ce_desktop() {
   # SharpHound
   local sharphound_url sharphound_name
   download-retry "https://api.github.com/repos/BloodHoundAD/SharpHound/releases/latest" "${curl_tempfile}" || true
-  sharphound_url="$(jq -r '.assets[].browser_download_url | select(contains("debug") | not) | select(contains("sha256") | not)' "${curl_tempfile}")"
-  sharphound_name="$(jq -r '.assets[].name | ascii_downcase | select(contains("debug") | not) | select(contains("sha256") | not)' "${curl_tempfile}")"
+  sharphound_url="$(jq -r '.assets[] | select(.name | endswith("_windows_x86.zip") and (contains("debug") | not)) | .browser_download_url' "${curl_tempfile}")"
+  sharphound_name="$(jq -r '.assets[] | select(.name | endswith("_windows_x86.zip") and (contains("debug") | not)) | .name | ascii_downcase' "${curl_tempfile}")"
   if [ -n "${sharphound_url}" ]; then
     download-retry "${sharphound_url}" "${sharphound_path}/$(basename "${sharphound_url}")" || true
     mv "${sharphound_path}/$(basename "${sharphound_url}")" "${sharphound_path}/${sharphound_name}" 2>/dev/null || true
@@ -190,7 +193,7 @@ function install_bloodhound_ce_desktop() {
   fi
   as_postgres pg_ctl -D /var/lib/postgres/data -l /tmp/postgres.log start >/dev/null
   for i in $(seq 1 15); do pg_isready -q 2>/dev/null && break || sleep 1; done
-  cd /tmp && as_postgres psql -c "CREATE USER bloodhound WITH PASSWORD 'nihil4thewin';"
+  cd /tmp && as_postgres psql -c "CREATE USER bloodhound WITH PASSWORD 'fly2own';"
   cd /tmp && as_postgres psql -c "CREATE DATABASE bloodhound;"
   cd /tmp && as_postgres psql -c "ALTER DATABASE bloodhound OWNER TO bloodhound;"
   python3 "${NIHIL_BUILD}/assets/bloodhound-ce-import-queries.py" || true
@@ -328,28 +331,30 @@ function install_osslsigncode() {
     "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j\$(nproc) && cmake --install build"
 }
 
-function install_ldapdomaindump() {
-  install_pipx_tool "ldapdomaindump" "ldapdomaindump"
+function install_ldapdomaindump_ng() {
+  install_uv_tool_git "ldapdomaindump-ng" "https://github.com/CobblePot59/ldapdomaindump-ng" || return 1
+  add-symlink "$(uv tool dir)/ldapdomaindump-ng/bin/ldd2bloodhound" "ldd2bloodhound"
+  add-symlink "$(uv tool dir)/ldapdomaindump-ng/bin/ldd2pretty" "ldd2pretty"
 }
 
 function install_adidnsdump() {
-  install_pipx_tool "adidnsdump" "adidnsdump"
+  install_uv_tool "adidnsdump" "adidnsdump"
 }
 
 function install_adcheck() {
-  install_pipx_tool_git "adcheck" "https://github.com/CobblePot59/ADcheck.git"
+  install_uv_tool_git "adcheck" "https://github.com/CobblePot59/ADcheck.git"
 }
 
 function install_certipy() {
-  install_pipx_tool "certipy" "certipy-ad"
+  install_uv_tool "certipy" "certipy-ad"
 }
 
 function install_bloodyad() {
-  install_pipx_tool "bloodyad" "bloodyad"
+  install_uv_tool "bloodyad" "bloodyad"
 }
 
 function install_bloodhound_import() {
-  install_pipx_tool "bloodhound-import" "git+https://github.com/Goultarde/bloodhound-import.git"
+  install_uv_tool "bloodhound-import" "git+https://github.com/Goultarde/bloodhound-import.git"
   add-aliases "bloodhound"
   add-history "bloodhound"
 }
@@ -363,7 +368,7 @@ function install_bloodhound_quickwin() {
 }
 
 function install_evil_winrm_py() {
-  install_pipx_tool "evil-winrm-py" "evil-winrm-py[kerberos]"
+  install_uv_tool "evil-winrm-py" "evil-winrm-py[kerberos]"
 }
 
 function install_evil_winrm() {
@@ -371,16 +376,16 @@ function install_evil_winrm() {
 }
 
 function install_asrepcatcher() {
-  install_pipx_tool_git "ASRepCatcher" "https://github.com/Yaxxine7/ASRepCatcher"
+  install_uv_tool_git "ASRepCatcher" "https://github.com/Yaxxine7/ASRepCatcher"
   add-history "asrepcatcher"
 }
 
 function install_autobloody() {
-  install_pipx_tool "autobloody" "autobloody"
+  install_uv_tool "autobloody" "autobloody"
 }
 
 function install_certsync() {
-  install_pipx_tool "certsync" "certsync"
+  install_uv_tool "certsync" "certsync"
 }
 
 function install_crackhound() {
@@ -396,7 +401,7 @@ function install_goexec() {
 }
 
 function install_goldencopy() {
-  install_pipx_tool "goldencopy" "goldencopy"
+  install_uv_tool "goldencopy" "goldencopy"
 }
 
 function install_gosecretsdump() {
@@ -404,7 +409,7 @@ function install_gosecretsdump() {
 }
 
 function install_gpoddity() {
-  install_pipx_tool_git "gpoddity" "https://github.com/synacktiv/GPOddity.git"
+  install_uv_tool_git "gpoddity" "https://github.com/synacktiv/GPOddity.git"
 }
 
 function install_gpp_decrypt() {
@@ -413,12 +418,12 @@ function install_gpp_decrypt() {
 
 function install_keepwn() {
   # pipx registers the entry point as "KeePwn" (capital K+P), not "keepwn"
-  install_pipx_tool_git "KeePwn" "https://github.com/Orange-Cyberdefense/KeePwn"
+  install_uv_tool_git "KeePwn" "https://github.com/Orange-Cyberdefense/KeePwn"
   add-history "keepwn"
 }
 
 function install_krbjack() {
-  install_pipx_tool "krbjack" "krbjack"
+  install_uv_tool "krbjack" "krbjack"
 }
 
 function install_ldaprelayscan() {
@@ -426,7 +431,7 @@ function install_ldaprelayscan() {
 }
 
 function install_ldeep() {
-  install_pipx_tool "ldeep" "ldeep"
+  install_uv_tool "ldeep" "ldeep"
 }
 
 function install_ldapwordlistharvester() {
@@ -448,17 +453,17 @@ function install_pcredz() {
 }
 
 function install_pygpoabuse() {
-  install_pipx_tool_git "pygpoabuse" "https://github.com/Hackndo/pyGPOAbuse.git"
+  install_uv_tool_git "pygpoabuse" "https://github.com/Hackndo/pyGPOAbuse.git"
 }
 
 function install_sccmhunter() {
   if command -v sccmhunter >/dev/null 2>&1 || command -v sccmhunter.py >/dev/null 2>&1; then
-    colorecho "  ✓ sccmhunter already installed (pipx)"
+    colorecho "  ✓ sccmhunter already installed (uv)"
     add-history "sccmhunter"
     return 0
   fi
   # pipx registers the entry point as "sccmhunter.py" (from pyproject.toml console_scripts)
-  install_pipx_tool_git "sccmhunter.py" "https://github.com/garrettfoster13/sccmhunter.git" || return 1
+  install_uv_tool_git "sccmhunter.py" "https://github.com/garrettfoster13/sccmhunter.git" || return 1
   ln -sf "/root/.local/bin/sccmhunter.py" "/usr/bin/sccmhunter" 2>/dev/null || true
   add-history "sccmhunter"
 }
@@ -476,24 +481,23 @@ function install_netexec() {
     }
   fi
 
-  install_pipx_tool_git "netexec" "https://github.com/Pennyw0rth/NetExec" "PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1" || return 1
+  install_uv_tool_git "netexec" "https://github.com/Pennyw0rth/NetExec" "PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1" || return 1
   add-symlink "/root/.local/bin/netexec" "nxc"
-  # add-aliases and add-history are already called by install_pipx_tool_git
+  # add-aliases and add-history are already called by install_uv_tool_git
 }
 
 function install_impacket() {
-  _ensure_pipx || return 1
+  _ensure_uv || return 1
 
-  colorecho "  → Installing impacket via pipx from Git"
-  retry-command 3 "pipx install impacket" pipx install "git+https://github.com/fortra/impacket.git" --force || {
-    colorecho "  ✗ Warning: Failed to install impacket via pipx"
+  colorecho "  → Installing impacket via uv from Git"
+  retry-command 3 "uv tool install impacket" uv tool install "git+https://github.com/fortra/impacket.git" --force || {
+    colorecho "  ✗ Warning: Failed to install impacket via uv"
     return 1
   }
-  pipx inject impacket "setuptools<81" >/dev/null 2>&1 || true
+  uv_tool_inject impacket "setuptools<81" >/dev/null 2>&1 || true
 
-  local pipx_home
-  pipx_home="$(pipx environment --value PIPX_HOME 2>/dev/null || printf '%s\n' /root/.local/share/pipx)"
-  local impacket_bin="${pipx_home}/venvs/impacket/bin"
+  local impacket_bin
+  impacket_bin="$(uv tool dir)/impacket/bin"
   local wrapper_dir="/opt/tools/bin"
   mkdir -p "$wrapper_dir"
 
@@ -511,10 +515,10 @@ function install_impacket() {
         continue
         ;;
       esac
-      cat >"${wrapper_dir}/${name}" <<EOF
-#!/bin/sh
-exec "$script" "\$@"
-EOF
+      cat >"${wrapper_dir}/${name}" <<-EOF
+		#!/bin/sh
+		exec "$script" "\$@"
+		EOF
       chmod +x "${wrapper_dir}/${name}"
     done
   done
@@ -524,45 +528,64 @@ EOF
 }
 
 function install_mitm6() {
-  install_pipx_tool "mitm6" "mitm6"
+  install_uv_tool "mitm6" "mitm6"
+}
+
+function install_wsuks() {
+  install_pacman_tool "nftables" || return 1
+  if command -v wsuks >/dev/null 2>&1; then
+    colorecho "  ✓ wsuks already installed"
+    add-history "wsuks"
+    return 0
+  fi
+  # wsuks imports the system `nftables` Python module (from the pacman package),
+  # which an isolated uv tool venv cannot see; use a system-site-packages venv.
+  local venv_dir="${GIT_INSTALL_DIR}/wsuks-venv"
+  python3 -m venv --system-site-packages "$venv_dir" || return 1
+  retry-command 3 "pip install wsuks" "$venv_dir/bin/pip" install --quiet wsuks || {
+    colorecho "  ✗ Warning: Failed to install wsuks"
+    return 1
+  }
+  add-symlink "$venv_dir/bin/wsuks" "wsuks"
+  add-history "wsuks"
 }
 
 function install_aclpwn() {
-  install_pipx_tool_git "aclpwn" "https://github.com/fox-it/aclpwn.py"
+  install_uv_tool_git "aclpwn" "https://github.com/fox-it/aclpwn.py"
   # aclpwn uses the legacy neo4j.v1 API and pkg_resources.
-  pipx inject --force aclpwn "neo4j<2" "setuptools<81"
+  uv_tool_inject aclpwn "neo4j<2" "setuptools<81"
 }
 
 function install_abuseacl() {
-  install_pipx_tool_git "abuseACL" "https://github.com/AetherBlack/abuseACL"
+  install_uv_tool_git "abuseACL" "https://github.com/AetherBlack/abuseACL"
 }
 
 function install_lsassy() {
-  install_pipx_tool "lsassy" "lsassy"
+  install_uv_tool "lsassy" "lsassy"
 }
 
 function install_donpapi() {
-  install_pipx_tool_git "donpapi" "https://github.com/login-securite/DonPAPI.git"
+  install_uv_tool_git "donpapi" "https://github.com/login-securite/DonPAPI.git"
 }
 
 function install_coercer() {
-  install_pipx_tool "coercer" "coercer"
+  install_uv_tool "coercer" "coercer"
 }
 
 function install_pywhisker() {
-  install_pipx_tool "pywhisker" "pywhisker"
+  install_uv_tool "pywhisker" "pywhisker"
 }
 
 function install_enum4linux_ng() {
-  install_pipx_tool_git "enum4linux-ng" "https://github.com/cddmp/enum4linux-ng.git"
+  install_uv_tool_git "enum4linux-ng" "https://github.com/cddmp/enum4linux-ng.git"
 }
 
 function install_smbmap() {
-  install_pipx_tool "smbmap" "smbmap"
+  install_uv_tool "smbmap" "smbmap"
 }
 
 function install_sprayhound() {
-  install_pipx_tool_git "sprayhound" "https://github.com/Hackndo/sprayhound.git"
+  install_uv_tool_git "sprayhound" "https://github.com/Hackndo/sprayhound.git"
 }
 
 function install_krb5() {
@@ -581,7 +604,7 @@ function install_cyrus_sasl_gssapi() {
 }
 
 function install_smbclientng() {
-  install_pipx_tool "smbclientng" "smbclientng"
+  install_uv_tool "smbclientng" "smbclientng"
 }
 
 function install_smbclient() {
@@ -596,22 +619,22 @@ function install_python_pcapy() {
 
 function install_responder() {
   install_aur_tool "responder" "responder"
-  cat >/usr/local/bin/responder-http-off <<'EOF'
-#!/bin/sh
-sed -i 's/^HTTP = On/HTTP = Off/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
-EOF
-  cat >/usr/local/bin/responder-http-on <<'EOF'
-#!/bin/sh
-sed -i 's/^HTTP = Off/HTTP = On/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
-EOF
-  cat >/usr/local/bin/responder-smb-off <<'EOF'
-#!/bin/sh
-sed -i 's/^SMB = On/SMB = Off/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
-EOF
-  cat >/usr/local/bin/responder-smb-on <<'EOF'
-#!/bin/sh
-sed -i 's/^SMB = Off/SMB = On/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
-EOF
+  cat >/usr/local/bin/responder-http-off <<-'EOF'
+	#!/bin/sh
+	sed -i 's/^HTTP = On/HTTP = Off/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
+	EOF
+  cat >/usr/local/bin/responder-http-on <<-'EOF'
+	#!/bin/sh
+	sed -i 's/^HTTP = Off/HTTP = On/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
+	EOF
+  cat >/usr/local/bin/responder-smb-off <<-'EOF'
+	#!/bin/sh
+	sed -i 's/^SMB = On/SMB = Off/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
+	EOF
+  cat >/usr/local/bin/responder-smb-on <<-'EOF'
+	#!/bin/sh
+	sed -i 's/^SMB = Off/SMB = On/' /usr/share/responder/Responder.conf /etc/responder/Responder.conf 2>/dev/null || true
+	EOF
   chmod +x /usr/local/bin/responder-http-off /usr/local/bin/responder-http-on /usr/local/bin/responder-smb-off /usr/local/bin/responder-smb-on
 }
 
@@ -620,24 +643,62 @@ function install_rusthound_ce() {
 }
 
 function install_rusthound() {
-  install_cargo_tool "rusthound"
+  # rusthound ships a Cargo.lock pinning time 0.3.30, which no longer compiles on
+  # current Rust and which `cargo install` honours by default. Build from a clone
+  # with the lock removed so cargo resolves a compilable time (0.3.5x+).
+  _ensure_cargo || return 1
+  if command -v rusthound >/dev/null 2>&1; then
+    colorecho "  ✓ rusthound already installed (cargo)"
+    add-aliases "rusthound"; add-history "rusthound"
+    return 0
+  fi
+  local src_dir="/tmp/rusthound-src"
+  rm -rf "$src_dir"
+  colorecho "  → Installing rusthound via cargo (fresh dependency resolve)"
+  if ! git-clone-retry "https://github.com/OPENCYBER-FR/RustHound" "$src_dir" 1 3; then
+    colorecho "  ✗ Warning: Failed to clone rusthound"
+    return 1
+  fi
+  rm -f "$src_dir/Cargo.lock"
+  if ! (cd "$src_dir" && env CARGO_NET_GIT_FETCH_WITH_CLI=true cargo install --path .); then
+    rm -rf "$src_dir"
+    colorecho "  ✗ Warning: Failed to install rusthound"
+    return 1
+  fi
+  rm -rf "$src_dir"
+  if [ -f "/root/.cargo/bin/rusthound" ] && [ ! -f "/usr/bin/rusthound" ]; then
+    ln -sf "/root/.cargo/bin/rusthound" "/usr/bin/rusthound"
+  fi
+  add-aliases "rusthound"; add-history "rusthound"
 }
 
 function install_bloodbash() {
-  install_pipx_tool_git "bloodbash" "https://github.com/DotNetRussell/BloodBash"
+  install_uv_tool_git "bloodbash" "https://github.com/DotNetRussell/BloodBash"
 }
 
 function install_adwsdomaindump() {
-  install_pipx_tool_git "adwsdomaindump" "https://github.com/mverschu/adwsdomaindump"
+  install_uv_tool_git "adwsdomaindump" "https://github.com/mverschu/adwsdomaindump"
 }
 
 function install_evenmonitor() {
-  install_pipx_tool_git "EVENmonitor" "https://github.com/NeffIsBack/EVENmonitor"
+  install_uv_tool_git "EVENmonitor" "https://github.com/NeffIsBack/EVENmonitor"
   add-history "evenmonitor"
 }
 
 function install_gpoparser() {
-  install_pipx_tool_git "gpoParser" "https://github.com/synacktiv/gpoParser"
+  install_uv_tool_git "gpoParser" "https://github.com/synacktiv/gpoParser" || return 1
+  # gpoParser's own deps clash inside its isolated venv: it requires the
+  # ldap3-bleeding-edge fork, but it also depends on impacket, which pulls stable
+  # ldap3. Both claim the same `ldap3` import namespace, so whichever installs
+  # last wins. Drop stable ldap3 and reinstall the fork last so gpoParser's
+  # imports resolve regardless of uv's resolution order.
+  local tool_python
+  tool_python="$(uv tool dir)/gpoparser/bin/python"
+  retry-command 3 "remove conflicting gpoParser ldap3" \
+    uv pip uninstall --python "$tool_python" ldap3 || return 1
+  retry-command 3 "restore gpoParser ldap3 fork" \
+    uv pip install --python "$tool_python" --reinstall \
+      "ldap3-bleeding-edge==2.10.1.1337"
 }
 
 function install_pygoldengmsa() {
@@ -684,15 +745,15 @@ function install_relayinformer() {
 }
 
 function install_snaffler_ng() {
-  install_pipx_tool "snaffler" "snaffler-ng[socks]" "snaffler" || return 1
+  install_uv_tool "snaffler" "snaffler-ng[socks]" "snaffler" || return 1
   # snaffler-ng 1.6.0 uses Typer's click_type parameter, which was removed
   # from newer Typer releases.
   retry-command 3 "pin snaffler-ng Typer compatibility" \
-    pipx inject --force snaffler-ng "typer==0.15.4"
+    uv_tool_inject snaffler-ng "typer==0.15.4"
 }
 
 function install_soapy() {
-  install_pipx_tool_git "SOAPy" "https://github.com/logangoins/SOAPy"
+  install_uv_tool_git "SOAPy" "https://github.com/logangoins/SOAPy"
 }
 
 function install_kerbrute() {
@@ -711,31 +772,31 @@ function install_rpcclient-ng() {
 }
 
 function install_krbrelayx() {
-  install_git_tool_venv "krbrelayx" "https://github.com/dirkjanm/krbrelayx.git" "krbrelayx.py addspn.py printerbug.py dnstool.py" "setuptools<81 dnspython ldap3 impacket dsinternals" "yes" || return 1
+  install_git_tool_venv "krbrelayx" "https://github.com/dirkjanm/krbrelayx.git" "krbrelayx.py addspn.py printerbug.py dnstool.py" "setuptools<81 dnspython ldap3 ldap3-ad-auth impacket dsinternals" "yes" || return 1
 
   # krbrelayx still calls setAddComputerSMB(), while some Impacket versions no
   # longer expose it on the inherited config class. Keep a no-op compatibility
   # method so krbrelayx can start with the current Impacket shipped in Nihil.
   local krbrelayx_config="${GIT_INSTALL_DIR:-/usr/local/share}/krbrelayx/lib/utils/config.py"
   if [ -f "$krbrelayx_config" ] && ! grep -q "def setAddComputerSMB" "$krbrelayx_config"; then
-    python3 - "$krbrelayx_config" <<'PY'
-from pathlib import Path
-import sys
+    python3 - "$krbrelayx_config" <<-'PY'
+	from pathlib import Path
+	import sys
 
-path = Path(sys.argv[1])
-text = path.read_text()
-compat = (
-    "    def setAddComputerSMB(self, value):\n"
-    "        self.addComputerSMB = value\n\n"
-)
-if compat not in text:
-    marker = "    def setAuthOptions("
-    index = text.find(marker)
-    if index == -1:
-        raise SystemExit(f"setAuthOptions marker not found in {path}")
-    text = text[:index] + compat + text[index:]
-    path.write_text(text)
-PY
+	path = Path(sys.argv[1])
+	text = path.read_text()
+	compat = (
+	    "    def setAddComputerSMB(self, value):\n"
+	    "        self.addComputerSMB = value\n\n"
+	)
+	if compat not in text:
+	    marker = "    def setAuthOptions("
+	    index = text.find(marker)
+	    if index == -1:
+	        raise SystemExit(f"setAuthOptions marker not found in {path}")
+	    text = text[:index] + compat + text[index:]
+	    path.write_text(text)
+	PY
     colorecho "  ✓ Patched krbrelayx Impacket config compatibility"
   fi
 }
@@ -755,7 +816,7 @@ function install_powershell() {
 }
 
 function install_ldapsearch_ad() {
-  install_pipx_tool "ldapsearch-ad.py" "ldapsearchad"
+  install_uv_tool "ldapsearch-ad.py" "ldapsearchad"
   add-symlink "/root/.local/bin/ldapsearch-ad.py" "ldapsearch-ad"
   add-history "ldapsearch-ad"
 }
@@ -765,7 +826,7 @@ function install_windapsearch() {
 }
 
 function install_pywerview() {
-  install_pipx_tool "pywerview" "pywerview"
+  install_uv_tool "pywerview" "pywerview"
 }
 
 function install_finduncommonshares() {
@@ -794,24 +855,24 @@ function install_zerologon() {
 }
 
 function install_masky() {
-  install_pipx_tool "masky" "masky"
+  install_uv_tool "masky" "masky"
 }
 
 function install_pre2k() {
-  install_pipx_tool_git "pre2k" "https://github.com/garrettfoster13/pre2k"
+  install_uv_tool_git "pre2k" "https://github.com/garrettfoster13/pre2k"
 }
 
 function install_powerview_py() {
-  install_pipx_tool_git "powerview" "https://github.com/aniqfakhrul/powerview.py"
+  install_uv_tool_git "powerview" "https://github.com/aniqfakhrul/powerview.py"
   add-history "powerview.py"
 }
 
 function install_tdo_dump() {
-  install_pipx_tool_git "tdo-dump" "https://github.com/Goultarde/tdo_dump"
+  install_uv_tool_git "tdo-dump" "https://github.com/Goultarde/tdo_dump"
 }
 
 function install_tombstone() {
-  install_pipx_tool_git "tombstone" "https://github.com/Goultarde/Tombstone.py.git"
+  install_uv_tool_git "tombstone" "https://github.com/Goultarde/Tombstone.py.git"
 }
 
 function install_shadowcoerce() {
@@ -825,11 +886,11 @@ function install_dfscoerce() {
 }
 
 function install_manspider() {
-  install_pipx_tool "manspider" "man-spider"
+  install_uv_tool "manspider" "man-spider"
 }
 
 function install_smtp_user_enum() {
-  install_pipx_tool "smtp-user-enum" "smtp-user-enum"
+  install_uv_tool "smtp-user-enum" "smtp-user-enum"
 }
 
 function install_ntlm_theft() {

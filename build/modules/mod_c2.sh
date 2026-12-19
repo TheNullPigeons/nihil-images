@@ -5,7 +5,7 @@
 nihil::import lib/common
 nihil::import lib/registry/pacman
 nihil::import lib/registry/git
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/go
 
 # ---------------------------------------------------------------------------
@@ -23,6 +23,13 @@ function install_metasploit() {
         "rex rex-text timeout:0.4.1" \
         "--without test development" \
         "metasploit" || return 1
+
+    # Metasploit's SSH handler only guarded OpenSSL 3; Arch currently ships OpenSSL 4.
+    local reverse_ssh="$repo_dir/lib/msf/core/handler/reverse_ssh.rb"
+    sed -i \
+        -e "s/OpenSSL::OPENSSL_LIBRARY_VERSION.start_with? 'OpenSSL 3'/Gem::Version.new(OpenSSL::OPENSSL_LIBRARY_VERSION.delete_prefix('OpenSSL ').split.first) >= Gem::Version.new('3')/" \
+        -e "s/OpenSSL::OPENSSL_LIBRARY_VERSION.start_with?('OpenSSL 3')/Gem::Version.new(OpenSSL::OPENSSL_LIBRARY_VERSION.delete_prefix('OpenSSL ').split.first) >= Gem::Version.new('3')/" \
+        "$reverse_ssh"
 
     # Metasploit-specific configuration (PostgreSQL, PEASS module)
     colorecho "  → Configuring Metasploit-specific settings"
@@ -98,12 +105,12 @@ function install_sliver_c2() {
 }
 
 function install_penelope() {
-    install_pipx_tool_git "penelope" "https://github.com/brightio/penelope"
+    install_uv_tool_git "penelope" "https://github.com/brightio/penelope"
 }
 
 function install_pwncat_vl() {
-    install_pipx_tool "pwncat-vl" "pwncat-vl"
-    pipx inject pwncat-vl cryptography==36.0.2 2>/dev/null || true
+    install_uv_tool "pwncat-vl" "pwncat-vl"
+    uv_tool_inject pwncat-vl cryptography==36.0.2 2>/dev/null || true
 }
 
 function install_mythic_cli() {

@@ -22,6 +22,15 @@ _uv_bin_dir() {
     uv tool dir --bin 2>/dev/null || printf '%s\n' /root/.local/bin
 }
 
+# Inject extra packages into an existing uv tool's venv (pipx inject equivalent).
+# uv has no `inject`, but its tool venvs are regular venvs under `uv tool dir`.
+# Usage: uv_tool_inject "tool_name" pkg1 [pkg2 ...]
+uv_tool_inject() {
+    local tool="$1"; shift
+    _ensure_uv || return 1
+    uv pip install --python "$(uv tool dir)/$tool/bin/python" "$@"
+}
+
 # Install a tool via uv
 # Usage: install_uv_tool "cmd_name" "package_name" ["check_cmd"] ["extra_args"]
 # Example: install_uv_tool "bloodhound" "bloodhound"

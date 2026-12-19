@@ -115,11 +115,21 @@ function download-retry() {
     local dest="$2"
     local attempts="${3:-3}"
 
+    # Use the BuildKit secret for CI release lookups without baking it into an image.
+    local -a curl_auth=()
+    local gh_token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+    if [[ -z "$gh_token" && -r /run/secrets/github_token ]]; then
+        gh_token="$(cat /run/secrets/github_token)"
+    fi
+    if [[ -n "$gh_token" && "$url" == https://api.github.com/* ]]; then
+        curl_auth=(-H "Authorization: Bearer ${gh_token}")
+    fi
+
     local -i try=1
     while (( try <= attempts )); do
         rm -f "$dest"
 
-        if curl -sSLf -L "$url" -o "$dest" 2>/dev/null || wget -q -O "$dest" "$url" 2>/dev/null; then
+        if curl -sSLf -L "${curl_auth[@]}" "$url" -o "$dest" 2>/dev/null || wget -q -O "$dest" "$url" 2>/dev/null; then
             return 0
         fi
 

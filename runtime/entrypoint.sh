@@ -20,7 +20,7 @@ deploy_my_resources() {
     fi
 }
 
-run_default() {
+initialize_runtime() {
     deploy_my_resources
 
     # Optional browser-based UI (VNC + noVNC) for this session only.
@@ -44,13 +44,16 @@ run_default() {
         fi
     fi
 
-    # Si zsh est disponible, on le lance directement
-    if command -v zsh > /dev/null 2>&1; then
-        exec zsh
-    else
-        # Sinon, on garde le conteneur vivant avec tail
-        exec tail -f /dev/null
-    fi
+}
+
+run_default() {
+    initialize_runtime
+
+    # Keep PID 1 as this bash, waiting in a builtin: an exec'd zsh or tail ignores
+    # SIGTERM as PID 1, so every docker stop waited 10s for SIGKILL. The shells nihil
+    # opens go through docker exec. A FIFO opened read-write never hits EOF.
+    [[ -p /tmp/.nihil_entrypoint ]] || mkfifo -m 600 /tmp/.nihil_entrypoint
+    read -r <> /tmp/.nihil_entrypoint
 }
 
 run_cmd() {
@@ -62,7 +65,21 @@ run_cmd() {
 if [ $# -eq 0 ]; then
     run_default
 else
-    if [ "$1" = "cmd" ]; then
+    if [ "$1" = "systemd" ]; then
+        export container=docker
+        # Keep /tmp on the Docker filesystem so archive uploads remain visible.
+        mkdir -p /run/systemd/system
+        ln -sfn /dev/null /run/systemd/system/tmp.mount
+        exec /usr/lib/systemd/systemd
+    elif [ "$1" = "systemd-setup" ]; then
+        # System services do not inherit Docker's environment by default.
+        while IFS= read -r -d '' entry; do
+            if [[ "$entry" =~ ^[a-zA-Z_][a-zA-Z0-9_]*= ]]; then
+                export "$entry"
+            fi
+        done < /proc/1/environ
+        initialize_runtime
+    elif [ "$1" = "cmd" ]; then
         run_cmd "$@"
     else
         deploy_my_resources

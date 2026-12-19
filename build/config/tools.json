@@ -28,6 +28,13 @@
             "installer": "install_core_environment"
         },
         {
+            "name": "zellij",
+            "cmd": "zellij",
+            "github_repo": "zellij-org/zellij",
+            "description": "Terminal multiplexer",
+            "installer": "install_core_environment"
+        },
+        {
             "name": "terminator",
             "cmd": "terminator",
             "description": "Graphical terminal emulator with split panes",
@@ -44,6 +51,13 @@
             "name": "gdb",
             "cmd": "gdb",
             "description": "GNU debugger",
+            "installer": "install_core_environment"
+        },
+        {
+            "name": "uv",
+            "cmd": "uv",
+            "github_repo": "astral-sh/uv",
+            "description": "Fast Python package and project manager",
             "installer": "install_core_environment"
         },
         {
@@ -102,10 +116,11 @@
             "installer": "install_bloodhound_ce_python"
         },
         {
-            "name": "ldapdomaindump",
-            "cmd": "ldapdomaindump",
-            "description": "LDAP domain information dumper",
-            "installer": "install_ldapdomaindump"
+            "name": "ldapdomaindump-ng",
+            "cmd": "ldapdomaindump-ng",
+            "github_repo": "CobblePot59/ldapdomaindump-ng",
+            "description": "LDAP domain information dumper with Kerberos, pass-the-hash and channel binding support",
+            "installer": "install_ldapdomaindump_ng"
         },
         {
             "name": "adidnsdump",
@@ -245,6 +260,13 @@
             "cmd": "mitm6",
             "description": "DHCPv6 spoofing for NTLM relay",
             "installer": "install_mitm6"
+        },
+        {
+            "name": "wsuks",
+            "cmd": "wsuks",
+            "github_repo": "NeffIsBack/wsuks",
+            "description": "Automate WSUS machine-in-the-middle attacks",
+            "installer": "install_wsuks"
         },
         {
             "name": "aclpwn",
@@ -605,6 +627,27 @@
             "installer": "install_krbrelayx"
         },
         {
+            "name": "dnstool",
+            "cmd": "dnstool",
+            "github_repo": "dirkjanm/krbrelayx",
+            "description": "Active Directory DNS record management",
+            "installer": "install_krbrelayx"
+        },
+        {
+            "name": "addspn",
+            "cmd": "addspn",
+            "github_repo": "dirkjanm/krbrelayx",
+            "description": "Active Directory SPN management",
+            "installer": "install_krbrelayx"
+        },
+        {
+            "name": "printerbug",
+            "cmd": "printerbug",
+            "github_repo": "dirkjanm/krbrelayx",
+            "description": "Printer bug coercion tool",
+            "installer": "install_krbrelayx"
+        },
+        {
             "name": "gmsadumper",
             "cmd": "gmsadumper",
             "github_repo": "micahvandeusen/gMSADumper",
@@ -694,6 +737,21 @@
             "github_repo": "neo4j/neo4j",
             "description": "Neo4j Cypher query shell",
             "installer": "install_neo4j"
+        },
+        {
+            "name": "osslsigncode",
+            "cmd": "osslsigncode",
+            "github_repo": "mtrojnar/osslsigncode",
+            "description": "Authenticode signing of PE/MSI binaries",
+            "optional": true,
+            "installer": "install_osslsigncode"
+        },
+        {
+            "name": "rpcclient-ng",
+            "cmd": "rpcclient-ng",
+            "github_repo": "0xbbuddha/rpcclient-ng",
+            "description": "Modern rpcclient reimplementation",
+            "installer": "install_rpcclient-ng"
         }
     ],
     "mod_web": [
@@ -1004,6 +1062,13 @@
             "installer": "install_tplmap"
         },
         {
+            "name": "sstimap",
+            "cmd": "sstimap",
+            "github_repo": "Goultarde/SSTImap",
+            "description": "Server-Side Template Injection detection and exploitation",
+            "installer": "install_sstimap"
+        },
+        {
             "name": "nosqlmap",
             "cmd": "nosqlmap",
             "github_repo": "codingo/NoSQLMap",
@@ -1138,6 +1203,12 @@
             "installer": "install_socat"
         },
         {
+            "name": "redis-cli",
+            "cmd": "redis-cli",
+            "description": "Redis command-line client",
+            "installer": "install_redis_cli"
+        },
+        {
             "name": "wireshark-cli",
             "cmd": "tshark",
             "description": "Network protocol analyzer (CLI)",
@@ -1154,6 +1225,13 @@
             "cmd": "bettercap",
             "description": "Network attack and monitoring framework",
             "installer": "install_bettercap"
+        },
+        {
+            "name": "bettercap-ui",
+            "check_path": "/usr/share/bettercap/ui",
+            "github_repo": "bettercap/ui",
+            "description": "Bettercap web UI (start with: bettercap -caplet http-ui)",
+            "installer": "install_bettercap_ui"
         },
         {
             "name": "fping",
@@ -1335,6 +1413,13 @@
             "github_repo": "jiaqi/jmxterm",
             "description": "Interactive command-line JMX client",
             "installer": "install_jmxterm"
+        },
+        {
+            "name": "cloudflared",
+            "cmd": "cloudflared",
+            "github_repo": "cloudflare/cloudflared",
+            "description": "Cloudflare Tunnel client (expose local services)",
+            "installer": "install_cloudflared"
         }
     ],
     "mod_credential": [
@@ -1741,6 +1826,20 @@
             "github_repo": "bitplane/tvmux",
             "description": "Record tmux sessions with asciinema",
             "installer": "install_tvmux"
+        },
+        {
+            "name": "aliasr",
+            "cmd": "aliasr",
+            "github_repo": "Mojo8898/aliasr",
+            "description": "TUI launcher for pentest command cheatsheets",
+            "installer": "install_aliasr"
+        },
+        {
+            "name": "pyclishot",
+            "cmd": "pyclishot",
+            "github_repo": "mpgn/pyclishot",
+            "description": "PNG screenshots of terminal command output",
+            "installer": "install_pyclishot"
         }
     ],
     "mod_reverse": [
@@ -1821,6 +1920,13 @@
         }
     ],
     "mod_crypto": [
+        {
+            "name": "bkcrack",
+            "cmd": "bkcrack",
+            "github_repo": "kimci86/bkcrack",
+            "description": "Known-plaintext attack against legacy ZIP encryption",
+            "installer": "install_bkcrack"
+        },
         {
             "name": "RsaCtfTool",
             "cmd": "RsaCtfTool",

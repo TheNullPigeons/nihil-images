@@ -3,7 +3,7 @@
 # Each tool has its own install_$TOOL function for easier maintenance.
 
 nihil::import lib/common
-nihil::import lib/registry/pipx
+nihil::import lib/registry/uv
 nihil::import lib/registry/pacman
 nihil::import lib/registry/go
 nihil::import lib/registry/aur
@@ -69,32 +69,33 @@ function install_jd-gui() {
 }
 
 function configure_ida_launcher() {
-    cat >/opt/tools/bin/ida64 <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
+    cat >/opt/tools/bin/ida64 <<-'EOF'
+	#!/usr/bin/env bash
+	set -euo pipefail
 
-# Qt refuses Wayland runtime directories that are missing or not private to the
-# current user. Containers often see the host runtime directory with unsuitable
-# ownership/mode, so keep IDA on a clean per-container runtime directory.
-if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ "$(stat -c %a "$XDG_RUNTIME_DIR" 2>/dev/null || true)" != "700" ]; then
-    export XDG_RUNTIME_DIR=/tmp/runtime-root
-    mkdir -p "$XDG_RUNTIME_DIR"
-    chmod 700 "$XDG_RUNTIME_DIR"
-fi
+	# Qt refuses Wayland runtime directories that are missing or not private to the
+	# current user. Containers often see the host runtime directory with unsuitable
+	# ownership/mode, so keep IDA on a clean per-container runtime directory.
+	if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ "$(stat -c %a "$XDG_RUNTIME_DIR" 2>/dev/null || true)" != "700" ]; then
+	    export XDG_RUNTIME_DIR=/tmp/runtime-root
+	    mkdir -p "$XDG_RUNTIME_DIR"
+	    chmod 700 "$XDG_RUNTIME_DIR"
+	fi
 
-exec /usr/bin/ida64 "$@"
-EOF
+	exec /usr/bin/ida64 "$@"
+	EOF
     chmod +x /opt/tools/bin/ida64
     ln -sf /opt/tools/bin/ida64 /opt/tools/bin/ida
 }
 
 function install_ida() {
-    # IDA Free (proprietary, GUI only, x86_64). The live Hex-Rays direct URL is
-    # no longer reliable for unattended builds; the AUR package pins the archived
-    # 8.4 installer and verifies its checksum.
+    # The current AUR package requires a manual download; the archived 8.4 installer is verified below.
     if [ "$(uname -m)" != "x86_64" ]; then
         colorecho "  ✗ Skipping IDA Free: only supported on x86_64"
         return 0
+    fi
+    if [ -x /opt/tools/idafree/ida64 ]; then
+        ln -sf /opt/tools/idafree/ida64 /usr/bin/ida64
     fi
     if [ -x /usr/bin/ida64 ] || [ -x /opt/ida-free/ida64 ]; then
         colorecho "  ✓ IDA Free already installed"
@@ -104,11 +105,18 @@ function install_ida() {
         return 0
     fi
 
-    colorecho "  → Installing IDA Free via AUR"
-    install_aur_tool "ida-free" "ida64" || {
-        colorecho "  ✗ Warning: Failed to install IDA Free from AUR"
+    local archive=/tmp/idafree84_linux.run
+    colorecho "  → Installing IDA Free 8.4 from the verified archive"
+    download-retry "https://web.archive.org/web/20240921184600if_/https://out7.hex-rays.com/files/idafree84_linux.run" "$archive" || return 1
+    if ! printf '%s  %s\n' '941f228ce489bf0a14268980edad16140be297e0749245d7839a2a3b02070a62' "$archive" | sha256sum -c -; then
+        rm -f "$archive"
         return 1
-    }
+    fi
+    chmod +x "$archive"
+    "$archive" --mode unattended --prefix /opt/tools/idafree --installpassword '' || return 1
+    test -x /opt/tools/idafree/ida64 || return 1
+    rm -f "$archive"
+    ln -sf /opt/tools/idafree/ida64 /usr/bin/ida64
     configure_ida_launcher
     add-aliases "ida"
     add-history "ida"
@@ -135,7 +143,7 @@ function install_binaryninja() {
 }
 
 function install_angr() {
-    install_pipx_tool "angr" "angr"
+    install_uv_tool "angr" "angr"
 }
 
 function install_pycdc() {
@@ -168,7 +176,7 @@ function install_pycdc() {
 }
 
 function install_uncompyle6() {
-    install_pipx_tool "uncompyle6" "uncompyle6"
+    install_uv_tool "uncompyle6" "uncompyle6"
 }
 
 function install_nasm() {

@@ -14,6 +14,7 @@ EXTENSIONS = [
     {"slug": "wappalyzer",         "pin": True,  "mode": "normal_installed"},
     {"slug": "multi-account-containers", "pin": False, "mode": "normal_installed"},
     {"slug": "uaswitcher",         "pin": False, "mode": "normal_installed"},
+    {"slug": "pwnfox",             "pin": True,  "mode": "normal_installed"},
 ]
 
 
