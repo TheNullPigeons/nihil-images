@@ -86,7 +86,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' }}
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' && github.ref_type == 'branch' }}
             type=raw,value=latest,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
             type=raw,value=flock,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
@@ -161,7 +161,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' }}
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' && github.ref_type == 'branch' }}
             type=raw,value=latest,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
             type=raw,value=nest,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
@@ -236,7 +236,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' }}
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' && github.ref_type == 'branch' }}
             type=raw,value=latest,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
             type=raw,value=beak,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
@@ -311,7 +311,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' }}
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' && github.ref_type == 'branch' }}
             type=raw,value=latest,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
             type=raw,value=coo,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
@@ -386,7 +386,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' }}
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'repository_dispatch' && github.ref_type == 'branch' }}
             type=raw,value=latest,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
             type=raw,value=carrier,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
