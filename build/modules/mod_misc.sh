@@ -110,6 +110,9 @@ function _firefox_seed_foxyproxy() {
     (( all_present )) || colorecho "  ✗ Warning: some Firefox extensions were not installed at build time"
     # Let the last extension start so its toolbar placement is saved
     sleep 5
+    # Vimium C rebinds page keys, so it ships installed but off.
+    python3 /opt/nihil/build/assets/firefox/disable_addons.py "vimium-c@gdh1995.cn" \
+        || colorecho "  ✗ Warning: Vimium C was not disabled"
 
     kill "$ff_pid" 2>/dev/null
     pkill -9 -P "$ff_pid" 2>/dev/null || true
