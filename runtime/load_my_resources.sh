@@ -173,18 +173,6 @@ function deploy_burp_ca() (
 )
 
 # ---------------------------------------------------------------------------
-# User setup script
-# ---------------------------------------------------------------------------
-function run_user_setup() {
-    local script="$MY_SETUP_PATH/load_user_setup.sh"
-    if [[ -f "$script" ]]; then
-        echo "[NIHIL] Running load_user_setup.sh..."
-        bash "$script" && echo "[NIHIL] load_user_setup.sh done." || \
-            echo "[NIHIL] Warning: load_user_setup.sh returned an error."
-    fi
-}
-
-# ---------------------------------------------------------------------------
 # Exécution
 # ---------------------------------------------------------------------------
 init_my_resources
@@ -192,7 +180,6 @@ deploy_zsh
 deploy_nvim
 deploy_tmux
 deploy_zellij
-run_user_setup
 
 # Certificate generation is optional and must not hold up the shell or systemd boot.
 mkdir -p /var/log/nihil

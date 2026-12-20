@@ -117,7 +117,7 @@ init_my_resources() { :; }
 deploy_zsh() { :; }
 deploy_nvim() { :; }
 deploy_tmux() { :; }
-run_user_setup() { echo user-setup-done; }
+deploy_zellij() { echo setup-done; }
 deploy_burp_ca() { command sleep 2; echo certificate-done; }
 '''
         started = time.monotonic()
@@ -127,7 +127,7 @@ deploy_burp_ca() { command sleep 2; echo certificate-done; }
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertLess(time.monotonic() - started, 1)
-        self.assertIn("user-setup-done", result.stdout)
+        self.assertIn("setup-done", result.stdout)
         self.assertNotIn("certificate-done", result.stdout)
         deadline = time.monotonic() + 4
         log = self.root / "logs/burp-ca.log"
