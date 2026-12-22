@@ -673,7 +673,7 @@ function install_rusthound() {
 }
 
 function install_bloodbash() {
-  install_uv_tool_git "bloodbash" "https://github.com/DotNetRussell/BloodBash"
+  install_uv_tool_git "bloodbash" "https://github.com/goultarde/bloodbash@dev"
 }
 
 function install_adwsdomaindump() {

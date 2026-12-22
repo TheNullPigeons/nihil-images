@@ -211,7 +211,7 @@
         {
             "name": "bloodbash",
             "cmd": "bloodbash",
-            "github_repo": "DotNetRussell/BloodBash",
+            "github_repo": "goultarde/bloodbash",
             "description": "BloodHound-based offensive automation",
             "installer": "install_bloodbash"
         },
