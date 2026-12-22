@@ -81,6 +81,13 @@
             "installer": "install_core_environment"
         },
         {
+            "name": "nihil-db",
+            "cmd": "ndb",
+            "github_repo": "TheNullPigeons/nihil-db",
+            "description": "Engagement database: hosts, services and notes from nmap, nxc, BloodHound",
+            "installer": "install_core_environment"
+        },
+        {
             "name": "zoxide",
             "cmd": "zoxide",
             "github_repo": "ajeetdsouza/zoxide",

@@ -124,6 +124,11 @@ function install_core_environment() {
     add-symlink "/root/.local/bin/nhi" "nhi"
     colorecho "nihil-history installed"
 
+    colorecho "Installing nihil-db"
+    install_uv_tool_git "nihil-db" "https://github.com/TheNullPigeons/nihil-db@dev"
+    add-symlink "/root/.local/bin/ndb" "ndb"
+    colorecho "nihil-db installed"
+
     install_nihil_ntp
 }
 
