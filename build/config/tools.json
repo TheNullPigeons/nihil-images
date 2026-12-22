@@ -107,6 +107,13 @@
             "github_repo": "TheNullPigeons/nihil-ntp",
             "description": "Sync the container clock to a target NTP server (DC) for Kerberos",
             "installer": "install_core_environment"
+        },
+        {
+            "name": "curl-ntlm",
+            "cmd": "curl-ntlm",
+            "github_repo": "curl/curl",
+            "description": "curl 8.23.0 with NTLM auth (removed from curl 8.24.0)",
+            "installer": "install_core_environment"
         }
     ],
     "mod_ad": [

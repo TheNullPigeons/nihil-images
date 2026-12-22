@@ -1,0 +1,2 @@
+curl-ntlm --ntlm -u "$USER:$PASSWORD" "$URL"
+curl-ntlm --ntlm -u "$DOMAIN\\$USER:$PASSWORD" "$URL"

@@ -46,6 +46,39 @@ function install_python2() {
     fi
 }
 
+# curl removed NTLM upstream in 8.24.0, so the pacman curl cannot do `--ntlm`.
+# Ship the last release that has it as a separate `curl-ntlm`, with libcurl
+# linked statically so the system curl/libcurl (pacman, git) stay current.
+# shortcut: frozen on 8.23.0 with no security fixes, drop it when HTTP NTLM stops mattering.
+function install_curl_ntlm() {
+    if command -v curl-ntlm >/dev/null 2>&1; then
+        add-history "curl-ntlm"
+        return 0
+    fi
+
+    local work_dir
+    work_dir=$(mktemp -d) || return 1
+    if (
+        cd "$work_dir" &&
+        download-retry "https://github.com/curl/curl/releases/download/curl-8_23_0/curl-8.23.0.tar.xz" curl.tar.xz &&
+        printf '%s  %s\n' "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5" curl.tar.xz | sha256sum -c - &&
+        tar xf curl.tar.xz &&
+        cd curl-8.23.0 &&
+        ./configure --disable-shared --enable-ntlm --with-openssl --with-gssapi \
+            --disable-docs --disable-manual --disable-ldap --disable-ldaps \
+            --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt >/dev/null &&
+        make -j"$(nproc)" >/dev/null &&
+        ./src/curl --version | grep -qw NTLM &&
+        install -Dm755 src/curl /opt/tools/bin/curl-ntlm
+    ); then
+        rm -rf "$work_dir"
+        add-history "curl-ntlm"
+    else
+        rm -rf "$work_dir"
+        return 1
+    fi
+}
+
 function install_core_environment() {
     colorecho "Installing core CLI tools (editors, tmux, fzf, etc.)"
 
@@ -82,6 +115,7 @@ function install_core_environment() {
     pacman -Scc --noconfirm || return 1
 
     install_python2 || return 1
+    install_curl_ntlm || return 1
 
     # D-Bus machine-id: GTK/Qt apps like thunar fail to start in a container
     # without it ("Cannot spawn a message bus without a machine-id").
