@@ -1,0 +1,11 @@
+sploitus --help
+sploitus search "CVE-2021-44228"
+sploitus search "$CVE" --type cve
+sploitus search "apache" --sort date --size 20
+sploitus search "wordpress" --page 2
+sploitus search "log4j" -F json --pretty
+sploitus list "wordpress" --max 50 --output "$OUTPUT"
+sploitus payload "log4j" --max 10 --output ./exploits
+sploitus payload "$CVE" --naming both
+sploitus search "CVE-2021-44228" --browser
+sploitus search "CVE-2021-44228" --proxy http://127.0.0.1:8080

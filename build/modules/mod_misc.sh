@@ -24,6 +24,10 @@ function install_searchsploit() {
     fi
 }
 
+function install_sploitus() {
+    install_go_tool "github.com/Goultarde/sploitus-cli/cmd/sploitus@latest"
+}
+
 function install_ansible() {
     install_pacman_tool "ansible"
     add-history "ansible"

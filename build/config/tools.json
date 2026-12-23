@@ -1735,6 +1735,13 @@
             "installer": "install_searchsploit"
         },
         {
+            "name": "sploitus",
+            "cmd": "sploitus",
+            "github_repo": "Goultarde/sploitus-cli",
+            "description": "Sploitus exploit search and payload download",
+            "installer": "install_sploitus"
+        },
+        {
             "name": "ansible",
             "cmd": "ansible",
             "description": "Infrastructure automation and remote execution",
