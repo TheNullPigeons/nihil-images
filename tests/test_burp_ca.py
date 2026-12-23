@@ -42,7 +42,7 @@ signal.pause()
             "/root/.mozilla/firefox/nihil.Nihil", str(self.root / "profile")
         ).replace("/root/.pki/nssdb", str(self.root / "nss")).replace(
             "/var/log/nihil", str(self.root / "logs")
-        ).replace("SECONDS + 60", "SECONDS + 1")
+        )
         self.definitions, self.execution = self.source.rsplit("\ninit_my_resources\n", 1)
         self.mocks = r'''
 ss() { [[ "$BURP_TEST_MODE" != busy ]] || echo LISTEN; }
@@ -62,8 +62,13 @@ sleep() { command sleep 0.05; }
 '''
 
     def run_ca(self, mode):
+        # Only the timeout scenario shortens the wait: bash SECONDS ticks on wall-clock seconds,
+        # so "+ 1" can expire within milliseconds and beat the fixture's startup.
+        definitions = self.definitions
+        if mode == "invalid":
+            definitions = definitions.replace("SECONDS + 60", "SECONDS + 1")
         return subprocess.run(
-            ["bash", "-c", self.mocks + self.definitions + "\ndeploy_burp_ca"],
+            ["bash", "-c", self.mocks + definitions + "\ndeploy_burp_ca"],
             env={**os.environ, "BURP_TEST_ROOT": str(self.root), "BURP_TEST_MODE": mode},
             capture_output=True, text=True, timeout=8,
         )
