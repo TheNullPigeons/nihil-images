@@ -330,6 +330,8 @@ function install_aliasr() {
     install_uv_tool_git "aliasr" "https://github.com/Mojo8898/aliasr"
 }
 
+# The Goultarde fork draws "command | pyclishot" and has --clipboard; the zsh
+# hook in aliases.d/pyclishot gives it the typed line and keeps the colors.
 function install_pyclishot() {
-    install_uv_tool "pyclishot" "pyclishot"
+    install_uv_tool_git "pyclishot" "https://github.com/Goultarde/pyclishot"
 }

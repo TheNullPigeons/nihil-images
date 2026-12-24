@@ -1858,7 +1858,7 @@
         {
             "name": "pyclishot",
             "cmd": "pyclishot",
-            "github_repo": "mpgn/pyclishot",
+            "github_repo": "Goultarde/pyclishot",
             "description": "PNG screenshots of terminal command output",
             "installer": "install_pyclishot"
         }
