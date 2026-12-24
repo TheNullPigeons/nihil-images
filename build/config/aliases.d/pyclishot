@@ -1,15 +1,19 @@
 # pyclishot hook: "command | pyclishot" draws the command too, with its colors.
 # A pipe carries neither: preexec gives the typed line in PYCLISHOT_LINE and, for
 # a line piped to pyclishot only, asks the programs to keep their colors.
+# The hook is the one that "pyclishot --hook zsh" prints.
 alias npyclishot='pyclishot --theme nihil'
 alias npyclishotc='npyclishot -c'
 autoload -Uz add-zsh-hook
 _pyclishot_line() {
-	# pyclishot draws the command only when the pipe ends in its own name, so the aliases are given as pyclishot.
-	export PYCLISHOT_LINE=${1//npyclishot(c|)/pyclishot}
-	if [[ $1 =~ '\|&?[[:space:]]*n?pyclishot' && -z $FORCE_COLOR ]]; then
-		export FORCE_COLOR=1 CLICOLOR_FORCE=1
-		_pyclishot_colors=1
+	export PYCLISHOT_LINE=$1
+	# $3 is the line with its aliases resolved: a pipe to an alias of pyclishot is a pipe to pyclishot, and is told as one
+	if [[ $1 == *'|'* && $3 =~ '\|[[:space:]]*[^[:space:]|]*pyclishot[^|]*$' ]]; then
+		PYCLISHOT_LINE="${1%'|'*}| pyclishot"
+		if [[ -z $FORCE_COLOR ]]; then
+			export FORCE_COLOR=1 CLICOLOR_FORCE=1
+			_pyclishot_colors=1
+		fi
 	fi
 }
 _pyclishot_done() { [[ -n $_pyclishot_colors ]] && unset FORCE_COLOR CLICOLOR_FORCE _pyclishot_colors }
