@@ -1,0 +1,2 @@
+rdesktop -u "$USER" -p "$PASSWORD" -r disk:NIHIL=/workspace "$IP"
+rdesktop "$IP" -d "$DOMAIN" -u "$USER" -p "$PASSWORD" -r disk:linux=/home/$LOCAL_USER
