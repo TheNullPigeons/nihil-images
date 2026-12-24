@@ -2,6 +2,7 @@
   "policies": {
     "DisableTelemetry": true,
     "DisplayBookmarksToolbar": "always",
+    "DefaultDownloadDirectory": "/workspace/Downloads",
 
     "UserMessaging": {
       "WhatsNew": false,

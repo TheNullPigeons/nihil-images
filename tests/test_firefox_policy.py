@@ -49,5 +49,16 @@ class FirefoxPolicyTests(unittest.TestCase):
                 self.assertEqual(target.read_text(), original)
 
 
+class DownloadDirectoryTests(unittest.TestCase):
+    def test_firefox_downloads_go_to_the_workspace(self):
+        template = json.loads((ASSETS / "policies.json.template").read_text())
+        self.assertEqual(template["policies"]["DefaultDownloadDirectory"], "/workspace/Downloads")
+
+    def test_chromium_downloads_go_to_the_workspace(self):
+        script = (ASSETS.parents[1] / "modules/mod_misc.sh").read_text()
+        block = script.split("policies/managed/downloads.json <<- 'EOF'", 1)[1].split("\tEOF", 1)[0]
+        self.assertEqual(json.loads(block)["DefaultDownloadDirectory"], "/workspace/Downloads")
+
+
 if __name__ == "__main__":
     unittest.main()

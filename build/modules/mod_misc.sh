@@ -153,6 +153,12 @@ function install_chromium() {
 	  ]
 	}
 	EOF
+    # Downloads land in the mounted workspace, kept on the host (users can still pick another folder).
+    cat > /etc/chromium/policies/managed/downloads.json <<- 'EOF'
+	{
+	  "DefaultDownloadDirectory": "/workspace/Downloads"
+	}
+	EOF
 }
 function install_chrony() {
     install_pacman_tool "chrony"
