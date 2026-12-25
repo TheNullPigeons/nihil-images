@@ -148,7 +148,7 @@ setopt SHARE_HISTORY
 
 
 #FZF
-source /usr/share/fzf/key-bindings.zsh
+[[ -t 0 ]] && source /usr/share/fzf/key-bindings.zsh  # they need a keyboard
 
 # zoxide (smarter cd)
 eval "$(zoxide init zsh)"
