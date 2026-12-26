@@ -1,6 +1,9 @@
 pyclishot -o $OUTPUT.png "$COMMAND"
 pyclishot -o $OUTPUT.png --light "$COMMAND"
 pyclishot -o $OUTPUT.png --theme kali "$COMMAND"
+pyclishot -o $OUTPUT.png --theme nihil "$COMMAND"
+npyclishot -o $OUTPUT.png "$COMMAND"
+npyclishotc "$COMMAND"
 pyclishot -o $OUTPUT.png -t "$TARGET" "$COMMAND"
 pyclishot -o $OUTPUT.png --head 20 "$COMMAND"
 pyclishot -o $OUTPUT.png --tail 20 "$COMMAND"
@@ -11,3 +14,10 @@ pyclishot -c "$COMMAND"
 $COMMAND | pyclishot
 $COMMAND | pyclishot -c
 $COMMAND | pyclishot -o $OUTPUT.png
+$COMMAND | npyclishot -o $OUTPUT.png
+$COMMAND | npyclishotc
+$COMMAND_A; $COMMAND_B | pyclishot
+$COMMAND_A; $COMMAND_B | pyclishot -t "before" -t "after"
+$COMMAND_A; git checkout $BRANCH; $COMMAND_B | pyclishot --hidden 2
+$COMMAND_A; uv tool install --editable --force -q $DIRECTORY; $COMMAND_B | pyclishot --hidden 2
+pyclishot --hook zsh

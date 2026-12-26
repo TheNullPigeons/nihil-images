@@ -1,7 +1,5 @@
-# pyclishot hook: "command | pyclishot" draws the command too, with its colors.
-# A pipe carries neither: preexec gives the typed line in PYCLISHOT_LINE and, for
-# a line piped to pyclishot only, asks the programs to keep their colors.
-# The hook is the one that "pyclishot --hook zsh" prints.
+# pyclishot hook (from "pyclishot --hook zsh"): "command | pyclishot" draws the
+# command too, with its colors. Inlined here to avoid a python fork on each shell.
 alias npyclishot='pyclishot --theme nihil'
 alias npyclishotc='npyclishot -c'
 autoload -Uz add-zsh-hook
@@ -16,6 +14,31 @@ _pyclishot_line() {
 		fi
 	fi
 }
-_pyclishot_done() { [[ -n $_pyclishot_colors ]] && unset FORCE_COLOR CLICOLOR_FORCE _pyclishot_colors }
+_pyclishot_done() {
+	[[ -n $_pyclishot_colors ]] && unset FORCE_COLOR CLICOLOR_FORCE _pyclishot_colors
+	if [[ -n $_pyclishot_typed ]]; then
+		[[ -o histignorespace && $_pyclishot_typed == ' '* ]] || print -sr -- $_pyclishot_typed
+		unset _pyclishot_typed
+	fi
+}
 add-zsh-hook preexec _pyclishot_line
 add-zsh-hook precmd _pyclishot_done
+_pyclishot_cut() { print -n '\e]7777;pyclishot\a' }
+_pyclishot_split() {
+	emulate -L zsh
+	local -a words=("${(z)BUFFER}")
+	local -i bar=${words[(I)(\||\|&)]} last=${words[(Ie);]}
+	local name=$words[bar+1] line= word
+	[[ ${aliases[$name]:-$name} == *pyclishot* && $BUFFER != *$'\n'* ]] || return
+	(( last && last < bar )) && [[ -z ${words:*reswords} && -z ${(M)words:#[()]} ]] || return
+	for word in "${(@)words[1,bar-1]}"; do
+		[[ $word == ';' ]] && line+='; _pyclishot_cut;' || line+=" $word"
+	done
+	typeset -g _pyclishot_typed=$BUFFER
+	zle -I
+	BUFFER="{$line } ${words[bar,-1]}"
+}
+_pyclishot_unsaved() { [[ -z $_pyclishot_typed ]] }
+add-zsh-hook zshaddhistory _pyclishot_unsaved
+zle -N _pyclishot_split
+autoload -Uz add-zle-hook-widget && add-zle-hook-widget line-finish _pyclishot_split
