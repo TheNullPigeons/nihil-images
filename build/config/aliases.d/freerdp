@@ -1,1 +1,1 @@
-alias swfreerdp3='SDL_VIDEO_DRIVER=wayland sfreerdp3'
+alias swfreerdp3='SDL_VIDEO_DRIVER=wayland sdl-freerdp3'
